@@ -500,9 +500,27 @@ function fieldsHtml(fields, v) {
     let input;
     if (f.t === 'select') input = `<select name="${f.k}" ${f.dis ? 'disabled' : ''}>${f.o.map(o => { const [ov, ol] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(ov)}" ${String(ov) === String(val) ? 'selected' : ''}>${esc(ol)}</option>`; }).join('')}</select>`;
     else if (f.t === 'textarea') input = `<textarea name="${f.k}" rows="3">${esc(val)}</textarea>`;
-    else input = `<input name="${f.k}" type="${f.t || 'text'}" value="${esc(val)}" ${f.step ? `step="${f.step}"` : ''} ${f.ph ? `placeholder="${esc(f.ph)}"` : ''} ${f.list ? `list="${f.k}-list"` : ''} ${f.dis ? 'disabled' : ''} autocomplete="off">${f.list ? `<datalist id="${f.k}-list">${f.list.map(x => `<option value="${esc(x)}">`).join('')}</datalist>` : ''}`;
+    else if (f.list && !f.dis) input = comboHtml(`name="${f.k}"`, f.list, val, f.ph);
+    else input = `<input name="${f.k}" type="${f.t || 'text'}" value="${esc(val)}" ${f.step ? `step="${f.step}"` : ''} ${f.ph ? `placeholder="${esc(f.ph)}"` : ''} ${f.dis ? 'disabled' : ''} autocomplete="off">`;
     return `<label class="fld ${f.wide ? 'wide' : ''}"><span>${esc(f.l)}${f.req ? ' *' : ''}</span>${input}</label>`;
   }).join('');
+}
+/* 候補から選ぶ入力欄:スマートフォンでは<datalist>の候補が出ない機種が多いため、プルダウン+手入力欄にする */
+const OTHER = '__other__';
+function comboOptions(list, val, ph) {
+  const has = !val || list.includes(val);
+  return `<option value="">${esc(ph || '選択してください')}</option>${list.map(n => `<option value="${esc(n)}" ${n === val ? 'selected' : ''}>${esc(n)}</option>`).join('')}<option value="${OTHER}" ${has ? '' : 'selected'}>＋ 一覧にない名前を入力</option>`;
+}
+function comboHtml(attrs, list, val, ph) { // attrs: 手入力欄(実際の値を持つinput)の name / id 属性
+  const has = !val || list.includes(val);
+  return `<select class="combo-sel" onchange="comboPick(this)">${comboOptions(list, val, ph)}</select><input ${attrs} type="text" value="${esc(val || '')}" placeholder="名前を入力" autocomplete="off" style="${has ? 'display:none' : 'margin-top:6px'}">`;
+}
+function comboPick(sel) {
+  const inp = sel.nextElementSibling, other = sel.value === OTHER;
+  inp.style.display = other ? '' : 'none'; inp.style.marginTop = other ? '6px' : '';
+  inp.value = other ? (sel.dataset.prev === OTHER ? inp.value : '') : sel.value; sel.dataset.prev = sel.value;
+  if (other) inp.focus();
+  inp.dispatchEvent(new Event('input', {bubbles: true}));
 }
 function readFields(fields) {
   const o = {};
@@ -1385,7 +1403,7 @@ const act = {
     <div class="grid">
       <label class="fld"><span>会議日 *</span><input type="date" id="s-mtg" value="${esc(today())}"></label>
       <label class="fld"><span>施工担当の区分 *</span><select id="s-type">${CREW_TYPES.map(t => `<option ${t === (p.crewType || '自社職長') ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
-      <label class="fld"><span id="s-name-l">施工担当名 *</span><input id="s-name" list="s-list" value="${esc(p.crewName || '')}" autocomplete="off"><datalist id="s-list"></datalist></label>
+      <label class="fld"><span id="s-name-l">施工担当名 *</span><span id="s-combo" style="display:flex;flex-direction:column"></span></label>
       <label class="fld"><span>確定着工日(工程会議で決定)</span><input type="date" id="s-as" value="${esc(p.actualStart || '')}"></label>
       <label class="fld"><span>確定完工日(工程会議で決定)</span><input type="date" id="s-ae" value="${esc(p.actualEnd || '')}"></label>
       <label class="fld wide"><span>工程メモ(決定事項・注意点)</span><textarea id="s-note" rows="3">${esc(p.scheduleNote || '')}</textarea></label>
@@ -1400,11 +1418,15 @@ const act = {
       Object.assign(p, {crewType: type, crewName: name, actualStart: as, actualEnd: ae, meetingDate: mtg, scheduleNote: $('#s-note').value.trim()});
       toast('工程会議の内容を保存しました');
     });
+    let shownType = null;
     const upd = () => {
       const type = $('#s-type').value;
-      $('#s-list').innerHTML = (type === '自社職長' ? foremen : subsN).map(n => `<option value="${esc(n)}">`).join('');
+      if (type !== shownType) { // 区分を切り替えたときだけ候補を作り直す
+        const cur = shownType === null ? (p.crewName || '') : (($('#s-name') || {}).value || '').trim(), list = type === '自社職長' ? foremen : subsN;
+        $('#s-combo').innerHTML = comboHtml('id="s-name"', list, shownType === null || list.includes(cur) ? cur : '', type === '自社職長' ? '職長を選択してください' : '協力業者を選択してください');
+        $('#s-name').placeholder = type === '自社職長' ? '職長名を入力' : '協力業者名を入力'; shownType = type;
+      }
       $('#s-name-l').textContent = type === '自社職長' ? '施工担当名(自社職長名) *' : '施工担当名(協力業者名) *';
-      $('#s-name').placeholder = type === '自社職長' ? '例:' + foremen.slice(0, 3).join(' / ') : '協力業者名を入力・選択';
       const as = $('#s-as').value, ae = $('#s-ae').value, m = [];
       if (as && p.start) { const x = dayDiff(as, p.start); m.push(`着工:予定より${x > 0 ? x + '日遅れ' : x < 0 ? -x + '日早い' : '予定どおり'}`); }
       if (ae && p.end) { const x = dayDiff(ae, p.end); m.push(`完工:予定より${x > 0 ? x + '日遅れ' : x < 0 ? -x + '日早い' : '予定どおり'}`); }
