@@ -69,6 +69,28 @@ tr.sel td{background:#fdf3ec}
 .vbar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11px;color:var(--muted)}
 .vbar div{width:100%;max-width:46px;background:var(--accent2);border-radius:4px 4px 0 0;min-height:2px}
 .vbar b{font-weight:600;color:var(--ink);font-size:10px;margin-bottom:2px}
+.gantt-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin:22px 0 10px}
+.gantt-head h3{margin:0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--panel)}
+.seg button{border:0;border-radius:0;padding:5px 12px;font-size:12px;background:transparent;color:var(--ink);margin:0}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--accent2);color:#fff}
+.gantt-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.gantt{display:grid;font-size:11px;min-width:max-content}
+.gantt .gl{position:sticky;left:0;z-index:3;background:var(--panel);border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:4px 8px;display:flex;flex-direction:column;justify-content:center;line-height:1.3;overflow:hidden}
+.gantt .gl b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gantt .gl .sub{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gantt .gm{background:#f6f7f4;border-bottom:1px solid var(--line);border-left:2px solid #9aa59f;padding:3px 6px;font-weight:700;font-size:12px}
+.gantt .gd{background:#f6f7f4;border-bottom:1px solid var(--line);text-align:center;padding:2px 0;color:var(--muted);line-height:1.2}
+.gantt .gd.we{color:#a33}.gantt .gd.td{background:var(--accent);color:#fff;font-weight:700}
+.gantt .gr{position:relative;border-bottom:1px solid var(--line)}
+.gantt .gcell{position:absolute;top:0;bottom:0}
+.gantt .gcell.we{background:#f3f1ee}.gantt .gcell.ms{border-left:2px solid #9aa59f}
+.gantt .today{position:absolute;top:0;bottom:0;width:2px;background:var(--accent);opacity:.7}
+.gantt .gbar{position:absolute;box-shadow:0 0 0 1px rgba(255,255,255,.6);height:20px;border-radius:4px;color:#fff;font-size:11px;line-height:20px;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;z-index:1;box-sizing:border-box}
+.gantt .gbar.plan{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.35) 0 4px,transparent 4px 8px);opacity:.85}
+.gantt .gbar.cl{border-top-left-radius:0;border-bottom-left-radius:0}.gantt .gbar.cr{border-top-right-radius:0;border-bottom-right-radius:0}
+.gantt .gempty{color:var(--muted);padding:0 10px;position:absolute;left:0;top:50%;transform:translateY(-50%);z-index:2;background:rgba(255,255,255,.8)}
 .alerts{list-style:none;padding:0;margin:0}
 .alerts li{padding:7px 0;border-bottom:1px dashed var(--line);font-size:13px}
 .alerts li:last-child{border-bottom:none}
@@ -550,6 +572,63 @@ function numberingWarn() {
   const pi = periodInfo(today()), used = seqUsed(pi);
   return used > seqWarnAt(pi) ? `<div class="warnbar">⚠ ${pi.label}の工事No連番が <b>${used}件</b> に達しています(上限 ${seqMax(pi)}件)。採番ルールの見直しを検討してください。</div>` : '';
 }
+/* ---- ダッシュボード:工程ガントチャート ---- */
+let ganttMode = 'crew', ganttRange = 'both';
+const GANTT_COLOR = {'自社職長': 'var(--accent2)', '協力業者': '#d9895e', '': '#8a928d'};
+const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1, 2) + '-' + pad(d.getDate(), 2);
+function ganttWindow() {
+  const n = new Date(); const y = n.getFullYear(), m = n.getMonth();
+  const a = ganttRange === 'next' ? new Date(y, m + 1, 1) : new Date(y, m, 1);
+  const b = ganttRange === 'cur' ? new Date(y, m + 1, 0) : new Date(y, m + 2, 0);
+  const days = []; for (let d = new Date(a); d <= b; d.setDate(d.getDate() + 1)) days.push(new Date(d));
+  return {from: ymd(a), to: ymd(b), days};
+}
+// 工期:確定日があれば確定日、なければ見積時の予定日
+const projSpan = p => { const s = p.actualStart || p.start, e = p.actualEnd || p.end || s; return {s, e: e < s ? s : e, fixed: !!p.actualStart}; };
+function ganttLanes(items) { // 重なる工事は段を分ける
+  const lanes = []; items.sort((a, b) => a.s.localeCompare(b.s)).forEach(it => { let i = lanes.findIndex(l => l[l.length - 1].e < it.s); if (i < 0) { lanes.push([]); i = lanes.length - 1; } lanes[i].push(it); }); return lanes;
+}
+function vGantt() {
+  const W = ganttWindow(), n = W.days.length, cw = ganttRange === 'both' ? 22 : 34, LW = window.innerWidth < 760 ? 124 : 190, td = today();
+  const idx = s => Math.round((new Date(s + 'T00:00:00') - new Date(W.from + 'T00:00:00')) / 864e5);
+  const inWin = sp => sp.s && sp.s <= W.to && sp.e >= W.from;
+  const item = p => { const sp = projSpan(p); return {p, ...sp}; };
+  const bar = (it, top) => { const p = it.p, d = dealOf(p.dealId), a = Math.max(0, idx(it.s)), b = Math.min(n - 1, idx(it.e));
+    const cls = (it.fixed ? '' : ' plan') + (it.s < W.from ? ' cl' : '') + (it.e > W.to ? ' cr' : '');
+    const label = ganttMode === 'crew' ? `${p.no} ${d.title}` : `${p.crewName || '施工担当 未定'}`;
+    const tip = `${p.no} ${d.title}\n施工担当:${p.crewType ? p.crewType + ' ' : ''}${p.crewName || '未定'}\n${it.fixed ? '確定' : '予定'}:${it.s} 〜 ${it.e}${p.actualStart && !p.actualEnd ? '(完工日は予定)' : ''}\n状況:${projStage(p)}`;
+    return `<div class="gbar${cls}" style="left:${a * cw + 1}px;width:${(b - a + 1) * cw - 2}px;top:${top}px;background-color:${GANTT_COLOR[p.crewType || '']}" title="${esc(tip)}" onclick="openDetail('${p.dealId}')">${esc(label)}</div>`; };
+  const bg = W.days.map((d, i) => { const we = d.getDay() === 0 || d.getDay() === 6, ms = i > 0 && d.getDate() === 1; return we || ms ? `<div class="gcell${we ? ' we' : ''}${ms ? ' ms' : ''}" style="left:${i * cw}px;width:${cw}px"></div>` : ''; }).join('')
+    + (td >= W.from && td <= W.to ? `<div class="today" style="left:${idx(td) * cw + cw / 2 - 1}px"></div>` : '');
+  const row = (labelHtml, lanes, emptyMsg) => { const h = Math.max(42, lanes.length * 24 + 10), top0 = Math.round((h - Math.max(1, lanes.length) * 24) / 2) + 2;
+    return `<div class="gl" style="height:${h}px">${labelHtml}</div><div class="gr" style="height:${h}px;width:${n * cw}px">${bg}${lanes.length ? lanes.map((l, k) => l.map(it => bar(it, top0 + k * 24)).join('')).join('') : `<div class="gempty">${emptyMsg}</div>`}</div>`; };
+  // 見出し(月・日)
+  const months = []; W.days.forEach((d, i) => { const k = d.getFullYear() + '/' + (d.getMonth() + 1); if (!months.length || months[months.length - 1].k !== k) months.push({k, i, c: 0, m: d.getMonth() + 1, y: d.getFullYear()}); months[months.length - 1].c++; });
+  const head = `<div class="gl" style="grid-row:span 2;background:#f6f7f4"><b>${ganttMode === 'crew' ? '自社職人(職長)' : '工事'}</b></div>`
+    + `<div style="display:flex;width:${n * cw}px">${months.map(m => `<div class="gm" style="width:${m.c * cw}px;box-sizing:border-box">${m.y}年${m.m}月</div>`).join('')}</div>`
+    + `<div style="display:flex;width:${n * cw}px">${W.days.map(d => { const ds = ymd(d), we = d.getDay() === 0 || d.getDay() === 6; return `<div class="gd${we ? ' we' : ''}${ds === td ? ' td' : ''}" style="width:${cw}px">${d.getDate()}<br>${'日月火水木金土'[d.getDay()]}</div>`; }).join('')}</div>`;
+  let body = '';
+  if (ganttMode === 'crew') {
+    const own = S.projects.filter(p => p.crewType === '自社職長' && p.crewName);
+    const names = [...new Set([...usersByRole('職長'), ...own.map(p => p.crewName)])];
+    body = names.map(nm => { const its = own.filter(p => p.crewName === nm).map(item).filter(inWin); const busy = its.length;
+      return row(`<b>${esc(nm)}</b><span class="sub">${busy ? `担当 ${busy}件` : '空き'}</span>`, ganttLanes(its), 'この期間の担当工事はありません'); }).join('');
+    const und = S.projects.filter(p => !p.crewName && !projDone(p)).map(item).filter(inWin);
+    if (und.length) body += row(`<b style="color:var(--ng)">施工担当 未定</b><span class="sub">工程会議で決定 ${und.length}件</span>`, ganttLanes(und), '');
+    if (!names.length && !und.length) body = row('<span class="sub">職長が登録されていません</span>', [], '');
+  } else {
+    const its = S.projects.map(item).filter(inWin).sort((a, b) => a.s.localeCompare(b.s));
+    body = its.map(it => { const p = it.p, d = dealOf(p.dealId); return row(`<b title="${esc(p.no + ' ' + d.title)}">${esc(p.no)} ${esc(d.title)}</b><span class="sub">${badge(projStage(p))} ${esc(d.team)}</span>`, [[it]], ''); }).join('')
+      || row('<span class="sub">この期間の工事はありません</span>', [], '');
+  }
+  const seg = (v, cur, l, fn) => `<button class="${v === cur ? 'on' : ''}" onclick="${fn}='${v}';render()">${l}</button>`;
+  return `<div class="gantt-head"><h3>工程ガントチャート</h3><div class="toolbar" style="margin:0">
+    <div class="seg">${seg('crew', ganttMode, '自社職人別', 'ganttMode')}${seg('project', ganttMode, '工事別', 'ganttMode')}</div>
+    <div class="seg">${seg('both', ganttRange, '当月+次月', 'ganttRange')}${seg('cur', ganttRange, '当月', 'ganttRange')}${seg('next', ganttRange, '次月', 'ganttRange')}</div></div></div>
+  <div class="legend"><span><i style="background:var(--accent2)"></i>自社職長</span><span><i style="background:#d9895e"></i>協力業者</span><span><i style="background:#8a928d"></i>施工担当 未定</span><span>斜線 = 着工日が未確定(見積時の予定日)</span><span><i style="background:var(--accent);width:2px"></i>今日</span></div>
+  <div class="gantt-wrap"><div class="gantt" style="grid-template-columns:${LW}px ${n * cw}px">${head}${body}</div></div>
+  <p class="muted">※工期は工程会議で確定した着工日・完工日を優先し、未確定の場合は見積時の予定日で表示します。バーをクリックすると案件照会を開きます。${ganttMode === 'crew' ? '自社職人別は施工担当が「自社職長」の工事を職長ごとに表示します(協力業者の工事は工事別で確認できます)。' : ''}</p>`;
+}
 function vDash() {
   const open = S.deals.filter(dealOpen);
   const pipeline = open.reduce((a, d) => { const e = latestEstimate(d.id); return a + (e ? estCalc(e).net : 0); }, 0);
@@ -599,6 +678,7 @@ function vDash() {
     <div class="panel"><h3 style="margin-top:0">部隊別 見込み/受注</h3><div class="legend"><span><i style="background:#d9895e"></i>見込み(商談中)</span><span><i style="background:var(--accent2)"></i>受注</span></div>${teamHtml}</div>
     <div class="panel"><h3 style="margin-top:0">月別 出来高請求額(税抜)</h3><div class="vbars">${monthHtml}</div></div>
   </div>
+  ${vGantt()}
   <h3>要対応(${al.length}件)</h3>
   <div class="panel">${al.length ? `<ul class="alerts">${al.map(a => `<li>${a}</li>`).join('')}</ul>` : '<div class="empty">対応が必要な項目はありません</div>'}</div>`;
 }
