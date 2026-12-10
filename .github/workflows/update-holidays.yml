@@ -1,0 +1,32 @@
+name: 国民の祝日データを更新
+
+# 内閣府が公開している「国民の祝日」CSVを毎月取得し、holidays.json を更新する
+on:
+  schedule:
+    - cron: "17 0 1 * *"   # 毎月1日 9:17(日本時間)
+  workflow_dispatch: {}       # Actions画面から手動実行も可
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 内閣府CSVを取得して holidays.json に変換
+        run: python3 scripts/update_holidays.py
+      - name: 変更があればコミット
+        run: |
+          if git diff --quiet -- holidays.json; then
+            echo "祝日データに変更はありません"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898208+github-actions[bot]@users.noreply.github.com"
+            git add holidays.json
+            git commit -m "国民の祝日データを更新(内閣府CSV)"
+            git push
+          fi
