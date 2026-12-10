@@ -93,6 +93,23 @@ tr.sel td{background:#fdf3ec}
 .gantt .gbar.drag{cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .gantt .gr.drop-on{background:rgba(47,93,80,.12);outline:2px dashed var(--accent2);outline-offset:-2px}
 .gantt .gbar.dragging{opacity:.35}
+.kind-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kind-pick button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:12px 14px;border:2px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font-weight:normal;white-space:normal;line-height:1.5}
+.kind-pick button b{font-size:15px}.kind-pick button span{font-size:12px;color:var(--muted)}
+.kind-pick button.on{border-color:var(--accent);background:#fdf3ec}.kind-pick button.on b{color:var(--accent)}
+@media (max-width:760px){.kind-pick{grid-template-columns:1fr}}
+.drill-tabs{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin:22px 0 10px}.drill-tabs h3{margin:0}
+tr.drill-row{cursor:pointer}tr.drill-row:hover td{background:#f6f7f4}
+tr.drill-row td:first-child b::before{content:'▸ ';color:var(--muted)}tr.drill-row.open td:first-child b::before{content:'▾ '}
+tr.drill-row.open td{background:#f6f7f4}
+tr.drill-sub>td{background:#fbfbf9;padding:6px 10px 12px 26px!important}
+.drill-list{display:flex;flex-direction:column;gap:4px}
+.drill-item{display:grid;grid-template-columns:minmax(180px,2fr) 90px 1.2fr 1fr 1fr;gap:10px;align-items:center;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:13px;cursor:pointer}
+.drill-item:hover{border-color:var(--accent2)}.drill-item .r{text-align:right;font-variant-numeric:tabular-nums}
+.drill-item .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drill-head{font-size:11px;color:var(--muted);background:transparent;border:0;cursor:default;padding:0 10px}
+@media (max-width:760px){.drill-item{grid-template-columns:1fr 1fr}.drill-item .t{grid-column:1/-1;white-space:normal}.drill-head{display:none}}
+tr.drill-total td{font-weight:700;background:#f6f7f4}
 .gantt-ghost{position:fixed;z-index:1000;pointer-events:none;height:22px;line-height:22px;padding:0 8px;border-radius:4px;color:#fff;font-size:12px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.3);transform:translate(-50%,-130%)}
 .gantt .gempty{color:var(--muted);padding:0 10px;position:absolute;left:0;top:50%;transform:translateY(-50%);z-index:2;background:rgba(255,255,255,.8)}
 .alerts{list-style:none;padding:0;margin:0}
@@ -610,13 +627,13 @@ const projSpan = p => { const s = p.actualStart || p.start, e = p.actualEnd || p
 function ganttLanes(items) { // 重なる工事は段を分ける
   const lanes = []; items.sort((a, b) => a.s.localeCompare(b.s)).forEach(it => { let i = lanes.findIndex(l => l[l.length - 1].e < it.s); if (i < 0) { lanes.push([]); i = lanes.length - 1; } lanes[i].push(it); }); return lanes;
 }
-function vGantt() {
+function vGantt(where) {
   const W = ganttWindow(), n = W.days.length, cw = ganttRange === 'both' ? 22 : 34, LW = window.innerWidth < 760 ? 124 : 190, td = today();
   const idx = s => Math.round((new Date(s + 'T00:00:00') - new Date(W.from + 'T00:00:00')) / 864e5);
   const inWin = sp => sp.s && sp.s <= W.to && sp.e >= W.from;
   const item = p => { const sp = projSpan(p); return {p, ...sp}; };
   const bar = (it, top) => { const p = it.p, d = dealOf(p.dealId), a = Math.max(0, idx(it.s)), b = Math.min(n - 1, idx(it.e));
-    const cls = (ganttMode === 'crew' ? ' drag' : '') + (it.fixed ? '' : ' plan') + (it.s < W.from ? ' cl' : '') + (it.e > W.to ? ' cr' : '');
+    const cls = ' drag' + (it.fixed ? '' : ' plan') + (it.s < W.from ? ' cl' : '') + (it.e > W.to ? ' cr' : '');
     const label = ganttMode === 'crew' ? `${p.no} ${d.title}` : `${p.crewName || '施工担当 未定'}`;
     const tip = `${p.no} ${d.title}\n施工担当:${p.crewType ? p.crewType + ' ' : ''}${p.crewName || '未定'}\n${it.fixed ? '確定' : '予定'}:${it.s} 〜 ${it.e}${p.actualStart && !p.actualEnd ? '(完工日は予定)' : ''}\n状況:${projStage(p)}`;
     return `<div class="gbar${cls}" style="left:${a * cw + 1}px;width:${(b - a + 1) * cw - 2}px;top:${top}px;background-color:${GANTT_COLOR[p.crewType || '']}" title="${esc(tip)}" data-pid="${p.id}" onclick="ganttClick('${p.dealId}')">${esc(label)}</div>`; };
@@ -644,12 +661,12 @@ function vGantt() {
       || row('<span class="sub">この期間の工事はありません</span>', [], '');
   }
   const seg = (v, cur, l, fn) => `<button class="${v === cur ? 'on' : ''}" onclick="${fn}='${v}';render()">${l}</button>`;
-  return `<div class="gantt-head"><h3>工程ガントチャート</h3><div class="toolbar" style="margin:0">
+  return `<div class="gantt-head"><h3>${where === 'schedule' ? '工程ガントチャート(ドラッグで担当・着工日を変更)' : '工程ガントチャート'}</h3><div class="toolbar" style="margin:0">
     <div class="seg">${seg('crew', ganttMode, '自社職人別', 'ganttMode')}${seg('project', ganttMode, '工事別', 'ganttMode')}</div>
     <div class="seg">${seg('both', ganttRange, '当月+次月', 'ganttRange')}${seg('cur', ganttRange, '当月', 'ganttRange')}${seg('next', ganttRange, '次月', 'ganttRange')}</div></div></div>
   <div class="legend"><span><i style="background:var(--accent2)"></i>自社職長</span><span><i style="background:#d9895e"></i>協力業者</span><span><i style="background:#8a928d"></i>施工担当 未定</span><span>斜線 = 着工日が未確定(見積時の予定日)</span><span><i style="background:var(--accent);width:2px"></i>今日</span></div>
-  <div class="gantt-wrap"><div class="gantt" style="grid-template-columns:${LW}px ${n * cw}px">${head}${body}</div></div>
-  <p class="muted">※工期は工程会議で確定した着工日・完工日を優先し、未確定の場合は見積時の予定日で表示します。バーをクリックすると案件照会を開きます。${ganttMode === 'crew' ? '自社職人別は施工担当が「自社職長」の工事を職長ごとに表示します(協力業者の工事は工事別で確認できます)。<br><b>バーを別の職長の行へドラッグすると、施工担当を変更できます</b>(スマートフォンはバーを長押ししてから動かします)。変更は確認画面を経て保存され、変更履歴に記録されます。' : ''}</p>`;
+  <div class="gantt-wrap"><div class="gantt" data-cw="${cw}" style="grid-template-columns:${LW}px ${n * cw}px">${head}${body}</div></div>
+  <p class="muted">※工期は工程会議で確定した着工日・完工日を優先し、未確定の場合は見積時の予定日で表示します。バーをクリックすると案件照会を開きます。${ganttMode === 'crew' ? '自社職人別は施工担当が「自社職長」の工事を職長ごとに表示します(協力業者の工事は工事別で確認できます)。' : ''}<br><b>バーを${ganttMode === 'crew' ? '上下(別の職長・「施工担当 未定」の行)へドラッグすると施工担当を、' : ''}左右へドラッグすると着工日(工期の日数はそのまま)を変更できます</b>(スマートフォンはバーを長押ししてから動かします)。日付を動かしたときは、保存前に「着工予定日」か「着工確定日」かを選びます。変更は変更履歴に記録されます。</p>`;
 }
 /* ガントチャート:バーをドラッグして施工担当(職長)を変更。マウスは押して動かす、タッチは長押し(0.35秒)で開始 */
 let ganttDrag = null, ganttJustDragged = false;
@@ -658,19 +675,27 @@ function ganttRowAt(x, y) { const el = document.elementFromPoint(x, y); const r 
 function ganttStart(e) {
   const bar = e.target.closest('.gantt .gbar.drag'); if (!bar || e.button > 0) return;
   const touch = e.pointerType !== 'mouse';
-  ganttDrag = {bar, pid: bar.dataset.pid, x0: e.clientX, y0: e.clientY, active: false, touch, row: null, ghost: null, timer: null};
+  const src = bar.closest('.gr'), gt = bar.closest('.gantt');
+  ganttDrag = {bar, pid: bar.dataset.pid, x0: e.clientX, y0: e.clientY, active: false, touch, row: null, ghost: null, timer: null, dx: 0,
+    cw: Number(gt && gt.dataset.cw) || 22, srcCrew: src && src.dataset.crew !== undefined ? src.dataset.crew : undefined, wrap: bar.closest('.gantt-wrap'), scroll0: 0};
+  ganttDrag.scroll0 = ganttDrag.wrap ? ganttDrag.wrap.scrollLeft : 0;
   if (touch) ganttDrag.timer = setTimeout(() => { if (ganttDrag) ganttActivate(ganttDrag.x0, ganttDrag.y0); }, 350);
 }
 function ganttActivate(x, y) {
   const g = ganttDrag; g.active = true; g.bar.classList.add('dragging');
-  const gh = document.createElement('div'); gh.className = 'gantt-ghost'; gh.textContent = g.bar.textContent; gh.style.background = getComputedStyle(g.bar).backgroundColor;
+  const gh = document.createElement('div'); gh.className = 'gantt-ghost'; gh.style.background = getComputedStyle(g.bar).backgroundColor;
   document.body.appendChild(gh); g.ghost = gh; ganttMoveGhost(x, y);
   if (navigator.vibrate) try { navigator.vibrate(15); } catch (e) {}
 }
 function ganttMoveGhost(x, y) {
   const g = ganttDrag; g.ghost.style.left = x + 'px'; g.ghost.style.top = y + 'px';
   const r = ganttRowAt(x, y); if (r !== g.row) { if (g.row) g.row.classList.remove('drop-on'); g.row = r; if (r) r.classList.add('drop-on'); }
-  const w = $('.gantt-wrap'); if (w) { const b = w.getBoundingClientRect(); if (x > b.right - 30) w.scrollLeft += 12; else if (x < b.left + 30) w.scrollLeft -= 12; } // 端で横スクロール
+  const w = g.wrap; if (w) { const b = w.getBoundingClientRect(); if (x > b.right - 30) w.scrollLeft += 12; else if (x < b.left + 30) w.scrollLeft -= 12; } // 端で横スクロール
+  // 横方向の移動量(日数)。チャートの自動スクロール分も含める
+  g.dx = Math.round((x - g.x0 + (w ? w.scrollLeft - g.scroll0 : 0)) / g.cw);
+  const p = projOf(g.pid), sp = projSpan(p), to = g.row ? g.row.dataset.crew : g.srcCrew;
+  const md = v => v ? +v.slice(5, 7) + '/' + +v.slice(8, 10) : '';
+  g.ghost.textContent = `${p.no} 着工 ${md(addDays(sp.s, g.dx))}〜完工 ${md(addDays(sp.e, g.dx))}${g.dx ? `(${g.dx > 0 ? '+' : ''}${g.dx}日)` : ''}${to !== undefined && to !== g.srcCrew ? ' → ' + (to || '未定') : ''}`;
 }
 function ganttMove(e) {
   const g = ganttDrag; if (!g) return;
@@ -683,23 +708,44 @@ function ganttEnd(e) {
   if (!g.active) return;
   g.bar.classList.remove('dragging'); if (g.ghost) g.ghost.remove(); if (g.row) g.row.classList.remove('drop-on');
   ganttJustDragged = true; setTimeout(() => { ganttJustDragged = false; }, 50);
-  if (!g.row || e.type === 'pointercancel') return;
-  ganttAssign(g.pid, g.row.dataset.crew);
+  if (e.type === 'pointercancel') return;
+  const to = g.row ? g.row.dataset.crew : g.srcCrew; // 行の外で離したときは担当はそのまま
+  ganttChange(g.pid, to === g.srcCrew ? undefined : to, g.dx);
 }
-function ganttAssign(pid, name) {
+function ganttChange(pid, name, dx) { // name: undefined=担当は変えない / ''=未定へ / 職長名
   const p = projOf(pid), d = dealOf(p.dealId), cur = p.crewType === '自社職長' ? p.crewName : '';
-  if ((name || '') === (cur || '')) return;
-  const sp = projSpan(p), clash = name ? S.projects.filter(x => x.id !== p.id && x.crewType === '自社職長' && x.crewName === name && !projDone(x)).filter(x => { const o = projSpan(x); return o.s && o.s <= sp.e && o.e >= sp.s; }) : [];
-  const html = `<p style="margin-top:0"><b>${esc(p.no)} ${esc(d.title)}</b>(工期 ${esc(sp.s)} 〜 ${esc(sp.e)})の施工担当を変更します。</p>
-    <div class="preview" style="font-size:15px">${esc(cur || '未定')} → <b>${esc(name || '未定(担当を外す)')}</b></div>
-    ${clash.length ? `<p class="warnbar" style="margin-top:12px">${esc(name)} さんは同じ期間に別の工事を担当しています:<br>${clash.map(x => `${esc(x.no)} ${esc(dealOf(x.dealId).title)}(${esc(projSpan(x).s)} 〜 ${esc(projSpan(x).e)})`).join('<br>')}</p>` : ''}
-    <label class="fld" style="margin-top:12px"><span>変更理由・メモ(任意。工程メモに追記されます)</span><input id="ga-note" autocomplete="off" placeholder="例:小林さんの現場が延びたため加藤さんに変更"></label>`;
-  openModal('施工担当の変更', html, () => {
-    const note = $('#ga-note').value.trim();
-    Object.assign(p, name ? {crewType: '自社職長', crewName: name} : {crewType: '', crewName: ''});
-    if (note) p.scheduleNote = (p.scheduleNote ? p.scheduleNote + '\n' : '') + `${today()} 担当変更(${cur || '未定'}→${name || '未定'}):${note}`;
-    toast(`${p.no} の施工担当を ${name || '未定'} に変更しました`);
+  const crewChg = name !== undefined && (name || '') !== (cur || ''), dateChg = !!dx;
+  if (!crewChg && !dateChg) return;
+  const sp = projSpan(p), ns = addDays(sp.s, dx || 0), ne = addDays(sp.e, dx || 0), who = crewChg ? name : cur;
+  const clash = who ? S.projects.filter(x => x.id !== p.id && x.crewType === '自社職長' && x.crewName === who && !projDone(x)).filter(x => { const o = projSpan(x); return o.s && o.s <= ne && o.e >= ns; }) : [];
+  const planDur = p.start && p.end ? dayDiff(p.end, p.start) : dayDiff(sp.e, sp.s);
+  const html = `<p style="margin-top:0"><b>${esc(p.no)} ${esc(d.title)}</b> の工程を変更します。</p>
+    ${crewChg ? `<div class="preview" style="font-size:15px">施工担当:${esc(cur || '未定')} → <b>${esc(name || '未定(担当を外す)')}</b></div>` : ''}
+    ${dateChg ? `<div class="preview" style="font-size:15px;margin-top:8px">着工日:${esc(sp.s)} → <b>${esc(ns)}</b>(${dx > 0 ? '+' : ''}${dx}日)<br>完工日:${esc(sp.e)} → <b>${esc(ne)}</b>(工期の日数はそのまま)</div>
+      <p style="margin:14px 0 6px"><b>この着工日をどちらとして保存しますか? *</b></p>
+      <div class="kind-pick">
+        <button type="button" data-kind="plan" onclick="ganttPickKind(this)"><b>着工予定日</b><span>見積時の予定日(着工予定日・完工予定日)を変更します。工程会議でまだ確定していない段階の調整に。</span></button>
+        <button type="button" data-kind="fix" onclick="ganttPickKind(this)"><b>着工確定日</b><span>工程会議で確定した日(確定着工日・確定完工日)として登録します。会議日は本日になります。</span></button>
+      </div>
+      ${p.actualStart ? '<p class="muted" style="margin:6px 0 0">※この工事は着工日が確定済みです。「着工予定日」を選ぶと予定日だけが変わり、チャートは確定日のまま表示されます。</p>' : ''}` : ''}
+    ${clash.length ? `<p class="warnbar" style="margin-top:12px">${esc(who)} さんは同じ期間に別の工事を担当しています:<br>${clash.map(x => `${esc(x.no)} ${esc(dealOf(x.dealId).title)}(${esc(projSpan(x).s)} 〜 ${esc(projSpan(x).e)})`).join('<br>')}</p>` : ''}
+    <label class="fld" style="margin-top:12px"><span>変更理由・メモ(任意。工程メモに追記されます)</span><input id="ga-note" autocomplete="off" placeholder="例:前の現場が延びたため着工を3日後ろへ"></label>`;
+  openModal(dateChg ? '工程の変更(着工日)' : '施工担当の変更', html, () => {
+    let kind = '';
+    if (dateChg) { const on = $('#modal-body .kind-pick button.on'); if (!on) { $('#modal-err').textContent = '「着工予定日」か「着工確定日」かを選んでください'; return false; } kind = on.dataset.kind; }
+    const note = $('#ga-note').value.trim(), msgs = [];
+    if (crewChg) { Object.assign(p, name ? {crewType: '自社職長', crewName: name} : {crewType: '', crewName: ''}); msgs.push(`担当 ${cur || '未定'}→${name || '未定'}`); }
+    if (kind === 'plan') { p.start = p.actualStart ? addDays(p.start || sp.s, dx) : ns; p.end = addDays(p.start, planDur); msgs.push(`着工予定日 ${p.start}`); }
+    if (kind === 'fix') { p.actualStart = ns; p.actualEnd = ne; p.meetingDate = today(); msgs.push(`着工確定日 ${ns}・完工確定日 ${ne}`); }
+    if (note) p.scheduleNote = (p.scheduleNote ? p.scheduleNote + '\n' : '') + `${today()} ${msgs.join('、')}:${note}`;
+    toast(`${p.no}:${msgs.join('、')} に変更しました`);
   }, '変更する');
+  if (dateChg) $('#modal-save').disabled = true; // 予定/確定を選ぶまで保存できない
+}
+function ganttPickKind(btn) {
+  btn.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === btn));
+  $('#modal-save').disabled = false; $('#modal-err').textContent = '';
+  $('#modal-save').textContent = btn.dataset.kind === 'fix' ? '着工確定日として保存' : '着工予定日として保存';
 }
 document.addEventListener('pointerdown', ganttStart);
 document.addEventListener('pointermove', ganttMove, {passive: false});
@@ -707,6 +753,69 @@ document.addEventListener('pointerup', ganttEnd);
 document.addEventListener('pointercancel', ganttEnd);
 document.addEventListener('touchmove', e => { if (ganttDrag && ganttDrag.active) e.preventDefault(); }, {passive: false}); // ドラッグ中は画面をスクロールさせない
 document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('.gantt .gbar.drag')) e.preventDefault(); });
+/* ---- ダッシュボード:実績ドリルダウン(営業担当別/職長別) ---- */
+let drillMode = 'sales', drillPeriod = 'year', drillOpen = '';
+function drillRange() {
+  const t = today();
+  if (drillPeriod === 'month') { const n = new Date(); return {from: t.slice(0, 8) + '01', to: ymd(new Date(n.getFullYear(), n.getMonth() + 1, 0)), label: `${+t.slice(5, 7)}月`}; }
+  if (drillPeriod === 'year') return {from: t.slice(0, 4) + '-01-01', to: t.slice(0, 4) + '-12-31', label: `${t.slice(0, 4)}年`};
+  return {from: '0000-01-01', to: '9999-12-31', label: '全期間'};
+}
+function drillToggle(k) { drillOpen = drillOpen === k ? '' : k; render(); }
+function vDrill() {
+  const R = drillRange(), inR = v => !!v && v >= R.from && v <= R.to;
+  const pct = (a, b) => b ? (a / b * 100).toFixed(1) + '%' : '—';
+  const estNet = d => { const e = latestEstimate(d.id); return e ? estCalc(e).net : 0; };
+  const item = (dealId, cells) => `<div class="drill-item" onclick="openDetail('${dealId}')">${cells}</div>`;
+  let head, rows, foot, note;
+  if (drillMode === 'sales') {
+    const owners = [...new Set([...usersByRole('営業スタッフ'), ...S.deals.map(d => d.owner).filter(Boolean)])];
+    const calc = o => {
+      const ds = S.deals.filter(d => (d.owner || '') === o), open = ds.filter(dealOpen);
+      const ps = S.projects.filter(p => (dealOf(p.dealId).owner || '') === o && inR(p.created));
+      const lost = ds.filter(d => d.status === '失注' && inR(d.created));
+      const contract = ps.reduce((a, p) => a + p.contract, 0), ordered = ps.reduce((a, p) => a + projOrdered(p), 0);
+      const billed = S.invoices.filter(i => inR(i.date) && (dealOf(projOf(i.projectId).dealId).owner || '') === o).reduce((a, i) => a + i.amount, 0);
+      return {o, open, ps, lost, pipe: open.reduce((a, d) => a + estNet(d), 0), contract, gross: contract - ordered, billed};
+    };
+    const list = owners.map(calc), tot = list.reduce((a, r) => ({open: a.open + r.open.length, pipe: a.pipe + r.pipe, won: a.won + r.ps.length, lost: a.lost + r.lost.length, contract: a.contract + r.contract, gross: a.gross + r.gross, billed: a.billed + r.billed}), {open: 0, pipe: 0, won: 0, lost: 0, contract: 0, gross: 0, billed: 0});
+    head = '<th>営業担当</th><th class="num">商談中</th><th class="num">見込み金額</th><th class="num">受注</th><th class="num">受注金額(税抜)</th><th class="num">受注率</th><th class="num">出来高請求額</th><th class="num">粗利見込</th><th class="num">粗利率</th>';
+    rows = list.map(r => { const k = 's:' + r.o, op = drillOpen === k;
+      const sub = op ? `<tr class="drill-sub"><td colspan="9"><div class="drill-list">
+        <div class="drill-item drill-head"><span>案件</span><span>状態</span><span>顧客</span><span class="r">金額(税抜)</span><span class="r">粗利見込</span></div>
+        ${[...r.open.map(d => item(d.id, `<span class="t">${noLink(d)} ${esc(d.title)}</span><span>${badge(d.status)}</span><span class="t">${esc(d.customer)}</span><span class="r">${yen(estNet(d))}</span><span class="r muted">確度 ${esc(d.prob || '—')}</span>`)),
+           ...r.ps.map(p => { const d = dealOf(p.dealId), g = p.contract - projOrdered(p); return item(d.id, `<span class="t">${projLink(p)} ${esc(d.title)}</span><span>${badge('受注')}</span><span class="t">${esc(d.customer)}<span class="sub">受注 ${esc(p.created || '')}</span></span><span class="r">${yen(p.contract)}</span><span class="r">${yen(g)}<span class="sub">${pct(g, p.contract)}</span></span>`); }),
+           ...r.lost.map(d => item(d.id, `<span class="t">${noLink(d)} ${esc(d.title)}</span><span>${badge('失注')}</span><span class="t">${esc(d.customer)}</span><span class="r">${yen(estNet(d))}</span><span class="r muted">—</span>`))].join('') || '<div class="muted" style="padding:6px">該当する案件はありません</div>'}
+        </div></td></tr>` : '';
+      return `<tr class="drill-row${op ? ' open' : ''}" onclick="drillToggle('${esc(k)}')"><td><b>${esc(r.o || '(未設定)')}</b></td><td class="num">${r.open.length}件</td><td class="num">${yen(r.pipe)}</td><td class="num">${r.ps.length}件</td><td class="num">${yen(r.contract)}</td><td class="num">${r.ps.length + r.lost.length ? Math.round(r.ps.length / (r.ps.length + r.lost.length) * 100) + '%' : '—'}<span class="sub">${r.ps.length}勝${r.lost.length}敗</span></td><td class="num">${yen(r.billed)}</td><td class="num">${yen(r.gross)}</td><td class="num">${pct(r.gross, r.contract)}</td></tr>${sub}`; }).join('');
+    foot = `<tr class="drill-total"><td>合計</td><td class="num">${tot.open}件</td><td class="num">${yen(tot.pipe)}</td><td class="num">${tot.won}件</td><td class="num">${yen(tot.contract)}</td><td class="num">${tot.won + tot.lost ? Math.round(tot.won / (tot.won + tot.lost) * 100) + '%' : '—'}</td><td class="num">${yen(tot.billed)}</td><td class="num">${yen(tot.gross)}</td><td class="num">${pct(tot.gross, tot.contract)}</td></tr>`;
+    note = `※受注=期間内に受注確定した工事(受注日基準)、失注=期間内に登録された失注案件、出来高請求額=期間内の請求日の請求額(税抜)、粗利見込=受注金額−協力業者発注額。商談中・見込み金額は期間に関係なく現在の数字です。`;
+  } else {
+    const own = S.projects.filter(p => p.crewType === '自社職長' && p.crewName);
+    const names = [...new Set([...usersByRole('職長'), ...own.map(p => p.crewName)])];
+    const days = p => { const sp = projSpan(p); if (!sp.s) return 0; const a = sp.s > R.from ? sp.s : R.from, b = sp.e < R.to ? sp.e : R.to; return b >= a ? dayDiff(b, a) + 1 : 0; };
+    const inPer = p => drillPeriod === 'all' || days(p) > 0;
+    const calc = nm => { const ps = own.filter(p => p.crewName === nm && inPer(p)).sort((a, b) => (projSpan(a).s || '').localeCompare(projSpan(b).s || ''));
+      const sum = f => ps.reduce((a, p) => a + f(p), 0);
+      return {nm, ps, st: k => ps.filter(p => projStage(p) === k).length, contract: sum(p => p.contract), prog: sum(p => Math.round(p.contract * projCum(p) / 100)), billed: sum(projBilled), gross: sum(p => p.contract - projOrdered(p)), days: sum(days)}; };
+    const list = names.map(calc), T = k => list.reduce((a, r) => a + (typeof r[k] === 'function' ? 0 : r[k]), 0);
+    head = '<th>職長</th><th class="num">担当工事</th><th class="num">施工中 / 着工前 / 完工</th><th class="num">延べ工期日数</th><th class="num">契約金額(税抜)</th><th class="num">出来高(累計)</th><th class="num">請求済</th><th class="num">粗利見込</th><th class="num">粗利率</th>';
+    rows = list.map(r => { const k = 'f:' + r.nm, op = drillOpen === k;
+      const sub = op ? `<tr class="drill-sub"><td colspan="9"><div class="drill-list">
+        <div class="drill-item drill-head"><span>工事</span><span>状況</span><span>工期</span><span class="r">契約金額・出来高</span><span class="r">請求済・粗利見込</span></div>
+        ${r.ps.map(p => { const d = dealOf(p.dealId), sp = projSpan(p), g = p.contract - projOrdered(p); return item(d.id, `<span class="t">${projLink(p)} ${esc(d.title)}<span class="sub">${esc(d.customer)}</span></span><span>${badge(projStage(p))}</span><span>${esc(sp.s || '—')} 〜 ${esc(sp.e || '—')}<span class="sub">${sp.fixed ? '確定' : '予定'}${drillPeriod === 'all' ? '' : ` / 期間内 ${days(p)}日`}</span></span><span class="r">${yen(p.contract)}<span class="sub">出来高 ${projCum(p)}%</span></span><span class="r">${yen(projBilled(p))}<span class="sub">粗利 ${yen(g)}</span></span>`); }).join('') || '<div class="muted" style="padding:6px">この期間の担当工事はありません</div>'}
+        </div></td></tr>` : '';
+      return `<tr class="drill-row${op ? ' open' : ''}" onclick="drillToggle('${esc(k)}')"><td><b>${esc(r.nm)}</b></td><td class="num">${r.ps.length}件</td><td class="num">${r.st('施工中')} / ${r.st('着工前')} / ${r.st('完工')}</td><td class="num">${r.days}日</td><td class="num">${yen(r.contract)}</td><td class="num">${yen(r.prog)}<span class="sub">${pct(r.prog, r.contract)}</span></td><td class="num">${yen(r.billed)}</td><td class="num">${yen(r.gross)}</td><td class="num">${pct(r.gross, r.contract)}</td></tr>${sub}`; }).join('');
+    foot = `<tr class="drill-total"><td>合計</td><td class="num">${list.reduce((a, r) => a + r.ps.length, 0)}件</td><td class="num">${['施工中', '着工前', '完工'].map(k => list.reduce((a, r) => a + r.st(k), 0)).join(' / ')}</td><td class="num">${T('days')}日</td><td class="num">${yen(T('contract'))}</td><td class="num">${yen(T('prog'))}</td><td class="num">${yen(T('billed'))}</td><td class="num">${yen(T('gross'))}</td><td class="num">${pct(T('gross'), T('contract'))}</td></tr>`;
+    note = `※施工担当が「自社職長」の工事が対象です。期間を選ぶと、工期(確定日優先・未確定は予定日)が期間に1日でもかかる工事を集計します。延べ工期日数=期間内の工期の日数の合計、出来高(累計)=契約金額×累計出来高率。`;
+  }
+  const seg = (v, cur, l, fn) => `<button class="${v === cur ? 'on' : ''}" onclick="${fn}='${v}';drillOpen='';render()">${l}</button>`;
+  return `<div class="drill-tabs"><h3>実績ドリルダウン(${R.label})</h3><div class="toolbar" style="margin:0">
+    <div class="seg">${seg('sales', drillMode, '営業担当別', 'drillMode')}${seg('foreman', drillMode, '職長別', 'drillMode')}</div>
+    <div class="seg">${seg('month', drillPeriod, '今月', 'drillPeriod')}${seg('year', drillPeriod, '今年', 'drillPeriod')}${seg('all', drillPeriod, '全期間', 'drillPeriod')}</div></div></div>
+  <div class="tablewrap"><table><thead><tr>${head}</tr></thead><tbody>${rows || '<tr><td colspan="9" class="empty">対象者がいません</td></tr>'}${foot}</tbody></table></div>
+  <p class="muted">行をクリックすると、その人の案件・工事の内訳が開きます。内訳の行をクリックすると案件照会を開きます。${note}</p>`;
+}
 function vDash() {
   const open = S.deals.filter(dealOpen);
   const pipeline = open.reduce((a, d) => { const e = latestEstimate(d.id); return a + (e ? estCalc(e).net : 0); }, 0);
@@ -756,7 +865,8 @@ function vDash() {
     <div class="panel"><h3 style="margin-top:0">部隊別 見込み/受注</h3><div class="legend"><span><i style="background:#d9895e"></i>見込み(商談中)</span><span><i style="background:var(--accent2)"></i>受注</span></div>${teamHtml}</div>
     <div class="panel"><h3 style="margin-top:0">月別 出来高請求額(税抜)</h3><div class="vbars">${monthHtml}</div></div>
   </div>
-  ${vGantt()}
+  ${vDrill()}
+  ${vGantt('dash')}
   <h3>要対応(${al.length}件)</h3>
   <div class="panel">${al.length ? `<ul class="alerts">${al.map(a => `<li>${a}</li>`).join('')}</ul>` : '<div class="empty">対応が必要な項目はありません</div>'}</div>`;
 }
@@ -954,6 +1064,8 @@ function vSchedule() {
   <div class="cards"><div class="card"><div class="label">施工中</div><div class="value">${S.projects.filter(p => projStage(p) === '施工中').length}件</div></div>
   <div class="card"><div class="label">着工前</div><div class="value">${S.projects.filter(p => projStage(p) === '着工前').length}件</div><div class="note">うち着工日未確定 ${S.projects.filter(p => !p.actualStart).length}件</div></div>
   <div class="card"><div class="label">未完工の施工担当</div><div class="value" style="font-size:16px;margin-top:8px">自社職長 ${cnt('自社職長')}件 / 協力業者 ${cnt('協力業者')}件</div><div class="note">未定 ${S.projects.filter(p => !projDone(p) && !p.crewName).length}件</div></div></div>
+  ${vGantt('schedule')}
+  <h3>工事一覧</h3>
   <div class="toolbar"><select onchange="schFilter=this.value;render()">${[['open', '未完工の工事'], ['done', '完工済の工事'], ['all', 'すべての工事']].map(([v, l]) => `<option value="${v}" ${schFilter === v ? 'selected' : ''}>${l}</option>`).join('')}</select><span class="muted">${list.length}件(着工予定日の早い順)</span></div>
   <div class="tablewrap"><table><thead><tr><th>工事</th><th>状態</th><th>施工担当</th><th>着工 見積時の予定 → 確定</th><th>完工 見積時の予定 → 確定</th><th>工程メモ</th><th>最終会議日</th></tr></thead><tbody>
   ${list.map(p => { const d = dealOf(p.dealId); return `<tr><td class="wrap">${projLink(p)} <b>${esc(d.title)}</b><span class="sub">${esc(d.customer)} / ${esc(d.team)}</span><button class="small primary" style="margin-top:4px" onclick="act.schEdit('${p.id}')">工程会議で更新</button></td><td>${badge(projStage(p))}</td>
