@@ -633,8 +633,8 @@ const GANTT_COLOR = {'自社職長': 'var(--accent2)', '協力業者': '#d9895e'
 const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1, 2) + '-' + pad(d.getDate(), 2);
 function ganttWindow() {
   const n = new Date(); const y = n.getFullYear(), m = n.getMonth();
-  const a = ganttRange === 'next' ? new Date(y, m + 1, 1) : new Date(y, m, 1);
-  const b = ganttRange === 'cur' ? new Date(y, m + 1, 0) : new Date(y, m + 2, 0);
+  const a = ganttRange === 'next' ? new Date(y, m + 1, 1) : ganttRange === 'prev' ? new Date(y, m - 1, 1) : new Date(y, m, 1);
+  const b = ganttRange === 'next' || ganttRange === 'both' ? new Date(y, m + 2, 0) : ganttRange === 'prev' ? new Date(y, m, 0) : new Date(y, m + 1, 0);
   const days = []; for (let d = new Date(a); d <= b; d.setDate(d.getDate() + 1)) days.push(new Date(d));
   return {from: ymd(a), to: ymd(b), days};
 }
@@ -647,6 +647,8 @@ function vGantt(where) {
   const W = ganttWindow(), n = W.days.length, cw = ganttRange === 'both' ? 22 : 34, LW = window.innerWidth < 760 ? 124 : 190, td = today();
   const idx = s => Math.round((new Date(s + 'T00:00:00') - new Date(W.from + 'T00:00:00')) / 864e5);
   const inWin = sp => sp.s && sp.s <= W.to && sp.e >= W.from;
+  // 表示対象:表示期間にかかる工事のうち、その期間に未完工だったもの(期間中に完工したものを含む)。完工日が表示期間より前の工事は出さない。表示月を切り替えると対象も切り替わる
+  const inScope = p => !projDone(p) || p.actualEnd >= W.from;
   const item = p => { const sp = projSpan(p); return {p, ...sp}; };
   const bar = (it, top) => { const p = it.p, d = dealOf(p.dealId), a = Math.max(0, idx(it.s)), b = Math.min(n - 1, idx(it.e));
     const cls = ' drag' + (it.fixed ? '' : ' plan') + (it.s < W.from ? ' cl' : '') + (it.e > W.to ? ' cr' : '');
@@ -666,14 +668,14 @@ function vGantt(where) {
   const ckey = (t, nm) => t && nm ? `${t}:${nm}` : '';
   const undRow = list => row(`<b style="color:var(--ng)">施工担当 未定</b><span class="sub">${list.length ? `工程会議で決定 ${list.length}件` : 'ここへ移すと担当を外す'}</span>`, ganttLanes(list), list.length ? '' : '担当を外す工事はここへドラッグ', '');
   if (ganttMode === 'crew') {
-    const own = S.projects.filter(p => p.crewType === '自社職長' && p.crewName);
+    const own = S.projects.filter(p => p.crewType === '自社職長' && p.crewName && inScope(p));
     const names = [...new Set([...usersByRole('職長'), ...own.map(p => p.crewName)])];
     body = names.map(nm => { const its = own.filter(p => p.crewName === nm).map(item).filter(inWin); const busy = its.length;
       return row(`<b>${esc(nm)}</b><span class="sub">${busy ? `担当 ${busy}件` : '空き'}</span>`, ganttLanes(its), 'この期間の担当工事はありません', ckey('自社職長', nm)); }).join('');
-    body += undRow(S.projects.filter(p => !p.crewName && !projDone(p)).map(item).filter(inWin));
+    body += undRow(S.projects.filter(p => !p.crewName && inScope(p)).map(item).filter(inWin));
   } else if (ganttMode === 'all') {
     // 全数:自社職長・協力業者・未定のすべて。対象は未完工の工事+当月に完工した工事
-    const ym = td.slice(0, 7), target = S.projects.filter(p => !projDone(p) || (p.actualEnd || '').slice(0, 7) === ym);
+    const target = S.projects.filter(inScope);
     const grp = (type, names, sub) => names.map(nm => { const its = target.filter(p => p.crewType === type && p.crewName === nm).map(item).filter(inWin);
       return row(`<b>${esc(nm)}</b><span class="sub">${sub} ${its.length ? `${its.length}件` : '空き'}</span>`, ganttLanes(its), 'この期間の工事はありません', ckey(type, nm)); }).join('');
     const own = [...new Set([...usersByRole('職長'), ...target.filter(p => p.crewType === '自社職長' && p.crewName).map(p => p.crewName)])];
@@ -681,17 +683,17 @@ function vGantt(where) {
     body = `<div class="gsec">自社職長</div>` + grp('自社職長', own, '自社職長') + `<div class="gsec">協力業者</div>` + grp('協力業者', subs, '協力業者')
       + `<div class="gsec">未定</div>` + undRow(target.filter(p => !p.crewName).map(item).filter(inWin));
   } else {
-    const its = S.projects.map(item).filter(inWin).sort((a, b) => a.s.localeCompare(b.s));
+    const its = S.projects.filter(inScope).map(item).filter(inWin).sort((a, b) => a.s.localeCompare(b.s));
     body = its.map(it => { const p = it.p, d = dealOf(p.dealId); return row(`<b title="${esc(p.no + ' ' + d.title)}">${esc(p.no)} ${esc(d.title)}</b><span class="sub">${badge(projStage(p))} ${esc(d.team)}</span>`, [[it]], ''); }).join('')
       || row('<span class="sub">この期間の工事はありません</span>', [], '');
   }
   const seg = (v, cur, l, fn) => `<button class="${v === cur ? 'on' : ''}" onclick="${fn}='${v}';render()">${l}</button>`;
   return `<div class="gantt-head"><h3>${where === 'schedule' ? '工程ガントチャート(ドラッグで担当・着工日を変更)' : '工程ガントチャート'}</h3><div class="toolbar" style="margin:0">
     <div class="seg">${seg('crew', ganttMode, '自社職人別', 'ganttMode')}${seg('project', ganttMode, '工事別', 'ganttMode')}${seg('all', ganttMode, '全数', 'ganttMode')}</div>
-    <div class="seg">${seg('both', ganttRange, '当月+次月', 'ganttRange')}${seg('cur', ganttRange, '当月', 'ganttRange')}${seg('next', ganttRange, '次月', 'ganttRange')}</div></div></div>
+    <div class="seg">${seg('prev', ganttRange, '先月', 'ganttRange')}${seg('cur', ganttRange, '当月', 'ganttRange')}${seg('next', ganttRange, '次月', 'ganttRange')}${seg('both', ganttRange, '当月+次月', 'ganttRange')}</div></div></div>
   <div class="legend"><span><i style="background:var(--accent2)"></i>自社職長</span><span><i style="background:#d9895e"></i>協力業者</span><span><i style="background:#8a928d"></i>施工担当 未定</span><span>斜線 = 着工日が未確定(見積時の予定日)</span><span><i style="background:var(--accent);width:2px"></i>今日</span></div>
   <div class="gantt-wrap"><div class="gantt" data-cw="${cw}" style="grid-template-columns:${LW}px ${n * cw}px">${head}${body}</div></div>
-  <p class="muted">※工期は工程会議で確定した着工日・完工日を優先し、未確定の場合は見積時の予定日で表示します。バーをクリックすると案件照会を開きます。${ganttMode === 'crew' ? '自社職人別は施工担当が「自社職長」の工事を職長ごとに表示します(協力業者の工事は全数・工事別で確認できます)。' : ganttMode === 'all' ? '全数は自社職長・協力業者・未定のすべての工事を担当ごとに表示します。対象は未完工の工事と、当月に完工した工事です。' : ''}<br><b>バーを${ganttMode !== 'project' ? `上下(別の${ganttMode === 'all' ? '職長・協力業者' : '職長'}・「施工担当 未定」の行)へドラッグすると施工担当を、` : ''}左右へドラッグすると着工日(工期の日数はそのまま)を変更できます</b>(スマートフォンはバーを長押ししてから動かします)。日付を動かしたときは、保存前に「着工予定日」か「着工確定日」かを選びます。変更は変更履歴に記録されます。</p>`;
+  <p class="muted">※表示期間(${W.from.slice(0, 4)}年${+W.from.slice(5, 7)}月${W.from.slice(0, 7) === W.to.slice(0, 7) ? '' : `〜${+W.to.slice(5, 7)}月`})にかかる工事のうち、その期間に施工中・着工前だった工事と、その期間中に完工した工事を表示します。表示期間より前に完工した工事は表示しません(表示月を切り替えると対象も切り替わります)。工期は工程会議で確定した着工日・完工日を優先し、未確定の場合は見積時の予定日で表示します。バーをクリックすると案件照会を開きます。${ganttMode === 'crew' ? '自社職人別は施工担当が「自社職長」の工事を職長ごとに表示します(協力業者の工事は全数・工事別で確認できます)。' : ganttMode === 'all' ? '全数は自社職長・協力業者・未定のすべての工事を担当ごとに表示します。' : ''}<br><b>バーを${ganttMode !== 'project' ? `上下(別の${ganttMode === 'all' ? '職長・協力業者' : '職長'}・「施工担当 未定」の行)へドラッグすると施工担当を、` : ''}左右へドラッグすると着工日(工期の日数はそのまま)を変更できます</b>(スマートフォンはバーを長押ししてから動かします)。日付を動かしたときは、保存前に「着工予定日」か「着工確定日」かを選びます。変更は変更履歴に記録されます。</p>`;
 }
 /* ガントチャート:バーをドラッグして施工担当(職長)を変更。マウスは押して動かす、タッチは長押し(0.35秒)で開始 */
 let ganttDrag = null, ganttJustDragged = false;
