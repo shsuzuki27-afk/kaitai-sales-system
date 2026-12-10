@@ -93,10 +93,15 @@ tr.sel td{background:#fdf3ec}
 .gantt .gbar.drag{cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .gantt .gr.drop-on{background:rgba(47,93,80,.12);outline:2px dashed var(--accent2);outline-offset:-2px}
 .gantt .gbar.dragging{opacity:.35}
+.gantt .gh-r{position:absolute;top:0;right:0;bottom:0;width:9px;cursor:ew-resize;background:linear-gradient(90deg,transparent 3px,rgba(255,255,255,.75) 3px 5px,transparent 5px);touch-action:none}
+.gantt .gbar:hover .gh-r{background-color:rgba(0,0,0,.18)}
+@media (pointer:coarse){.gantt .gh-r{width:16px;background:linear-gradient(90deg,transparent 6px,rgba(255,255,255,.85) 6px 9px,transparent 9px)}}
+.gantt .gbar.resizing{outline:2px dashed var(--accent);outline-offset:1px;z-index:4}
 .kind-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .kind-pick button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:12px 14px;border:2px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font-weight:normal;white-space:normal;line-height:1.5}
 .kind-pick button b{font-size:15px}.kind-pick button span{font-size:12px;color:var(--muted)}
-.kind-pick button.on{border-color:var(--accent);background:#fdf3ec}.kind-pick button.on b{color:var(--accent)}
+.kind-pick button.on{border-color:var(--accent);background:#fdf3ec}
+.kind-pick button:disabled{opacity:.55;cursor:not-allowed;background:#f6f7f4}.kind-pick button.on b{color:var(--accent)}
 @media (max-width:760px){.kind-pick{grid-template-columns:1fr}}
 .drill-tabs{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin:22px 0 10px}.drill-tabs h3{margin:0}
 tr.drill-row{cursor:pointer}tr.drill-row:hover td{background:#f6f7f4}
@@ -111,7 +116,8 @@ tr.drill-sub>td{background:#fbfbf9;padding:6px 10px 12px 26px!important}
 @media (max-width:760px){.drill-item{grid-template-columns:1fr 1fr}.drill-item .t{grid-column:1/-1;white-space:normal}.drill-head{display:none}}
 tr.drill-total td{font-weight:700;background:#f6f7f4}
 .gantt-ghost{position:fixed;z-index:1000;pointer-events:none;height:22px;line-height:22px;padding:0 8px;border-radius:4px;color:#fff;font-size:12px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.3);transform:translate(-50%,-130%)}
-.gantt .gsec{grid-column:1/-1;position:sticky;left:0;background:#eef0ec;border-bottom:1px solid var(--line);padding:3px 8px;font-size:11px;font-weight:700;color:var(--muted)}
+.gantt .gsec{grid-column:1/-1;background:#eef0ec;border-bottom:1px solid var(--line);padding:3px 8px;font-size:11px;font-weight:700;color:var(--muted)}
+.gantt .gsec span{position:sticky;left:8px}
 .gantt .gempty{color:var(--muted);padding:0 10px;position:absolute;left:0;top:50%;transform:translateY(-50%);z-index:2;background:rgba(255,255,255,.8)}
 .alerts{list-style:none;padding:0;margin:0}
 .alerts li{padding:7px 0;border-bottom:1px dashed var(--line);font-size:13px}
@@ -654,7 +660,7 @@ function vGantt(where) {
     const cls = ' drag' + (it.fixed ? '' : ' plan') + (it.s < W.from ? ' cl' : '') + (it.e > W.to ? ' cr' : '');
     const label = ganttMode === 'project' ? `${p.crewName || '施工担当 未定'}` : `${p.no} ${d.title}`;
     const tip = `${p.no} ${d.title}\n施工担当:${p.crewType ? p.crewType + ' ' : ''}${p.crewName || '未定'}\n${it.fixed ? '確定' : '予定'}:${it.s} 〜 ${it.e}${p.actualStart && !p.actualEnd ? '(完工日は予定)' : ''}\n状況:${projStage(p)}`;
-    return `<div class="gbar${cls}" style="left:${a * cw + 1}px;width:${(b - a + 1) * cw - 2}px;top:${top}px;background-color:${GANTT_COLOR[p.crewType || '']}" title="${esc(tip)}" data-pid="${p.id}" onclick="ganttClick('${p.dealId}')">${esc(label)}</div>`; };
+    return `<div class="gbar${cls}" style="left:${a * cw + 1}px;width:${(b - a + 1) * cw - 2}px;top:${top}px;background-color:${GANTT_COLOR[p.crewType || '']}" title="${esc(tip)}" data-pid="${p.id}" onclick="ganttClick('${p.dealId}')">${esc(label)}${it.e <= W.to ? '<span class="gh-r" title="ドラッグで完工日を変更"></span>' : ''}</div>`; };
   const bg = W.days.map((d, i) => { const we = d.getDay() === 0 || d.getDay() === 6, ms = i > 0 && d.getDate() === 1; return we || ms ? `<div class="gcell${we ? ' we' : ''}${ms ? ' ms' : ''}" style="left:${i * cw}px;width:${cw}px"></div>` : ''; }).join('')
     + (td >= W.from && td <= W.to ? `<div class="today" style="left:${idx(td) * cw + cw / 2 - 1}px"></div>` : '');
   const row = (labelHtml, lanes, emptyMsg, dropKey) => { const h = Math.max(42, lanes.length * 24 + 10), top0 = Math.round((h - Math.max(1, lanes.length) * 24) / 2) + 2;
@@ -680,20 +686,20 @@ function vGantt(where) {
       return row(`<b>${esc(nm)}</b><span class="sub">${sub} ${its.length ? `${its.length}件` : '空き'}</span>`, ganttLanes(its), 'この期間の工事はありません', ckey(type, nm)); }).join('');
     const own = [...new Set([...usersByRole('職長'), ...target.filter(p => p.crewType === '自社職長' && p.crewName).map(p => p.crewName)])];
     const subs = [...new Set([...S.subs.map(x => x.name), ...target.filter(p => p.crewType === '協力業者' && p.crewName).map(p => p.crewName)])];
-    body = `<div class="gsec">自社職長</div>` + grp('自社職長', own, '自社職長') + `<div class="gsec">協力業者</div>` + grp('協力業者', subs, '協力業者')
-      + `<div class="gsec">未定</div>` + undRow(target.filter(p => !p.crewName).map(item).filter(inWin));
+    body = `<div class="gsec"><span>自社職長</span></div>` + grp('自社職長', own, '自社職長') + `<div class="gsec"><span>協力業者</span></div>` + grp('協力業者', subs, '協力業者')
+      + `<div class="gsec"><span>未定</span></div>` + undRow(target.filter(p => !p.crewName).map(item).filter(inWin));
   } else {
     const its = S.projects.filter(inScope).map(item).filter(inWin).sort((a, b) => a.s.localeCompare(b.s));
     body = its.map(it => { const p = it.p, d = dealOf(p.dealId); return row(`<b title="${esc(p.no + ' ' + d.title)}">${esc(p.no)} ${esc(d.title)}</b><span class="sub">${badge(projStage(p))} ${esc(d.team)}</span>`, [[it]], ''); }).join('')
       || row('<span class="sub">この期間の工事はありません</span>', [], '');
   }
   const seg = (v, cur, l, fn) => `<button class="${v === cur ? 'on' : ''}" onclick="${fn}='${v}';render()">${l}</button>`;
-  return `<div class="gantt-head"><h3>${where === 'schedule' ? '工程ガントチャート(ドラッグで担当・着工日を変更)' : '工程ガントチャート'}</h3><div class="toolbar" style="margin:0">
+  return `<div class="gantt-head"><h3>${where === 'schedule' ? '工程ガントチャート(ドラッグで担当・着工日・完工日を変更)' : '工程ガントチャート'}</h3><div class="toolbar" style="margin:0">
     <div class="seg">${seg('crew', ganttMode, '自社職人別', 'ganttMode')}${seg('project', ganttMode, '工事別', 'ganttMode')}${seg('all', ganttMode, '全数', 'ganttMode')}</div>
     <div class="seg">${seg('prev', ganttRange, '先月', 'ganttRange')}${seg('cur', ganttRange, '当月', 'ganttRange')}${seg('next', ganttRange, '次月', 'ganttRange')}${seg('both', ganttRange, '当月+次月', 'ganttRange')}</div></div></div>
   <div class="legend"><span><i style="background:var(--accent2)"></i>自社職長</span><span><i style="background:#d9895e"></i>協力業者</span><span><i style="background:#8a928d"></i>施工担当 未定</span><span>斜線 = 着工日が未確定(見積時の予定日)</span><span><i style="background:var(--accent);width:2px"></i>今日</span></div>
   <div class="gantt-wrap"><div class="gantt" data-cw="${cw}" style="grid-template-columns:${LW}px ${n * cw}px">${head}${body}</div></div>
-  <p class="muted">※表示期間(${W.from.slice(0, 4)}年${+W.from.slice(5, 7)}月${W.from.slice(0, 7) === W.to.slice(0, 7) ? '' : `〜${+W.to.slice(5, 7)}月`})にかかる工事のうち、その期間に施工中・着工前だった工事と、その期間中に完工した工事を表示します。表示期間より前に完工した工事は表示しません(表示月を切り替えると対象も切り替わります)。工期は工程会議で確定した着工日・完工日を優先し、未確定の場合は見積時の予定日で表示します。バーをクリックすると案件照会を開きます。${ganttMode === 'crew' ? '自社職人別は施工担当が「自社職長」の工事を職長ごとに表示します(協力業者の工事は全数・工事別で確認できます)。' : ganttMode === 'all' ? '全数は自社職長・協力業者・未定のすべての工事を担当ごとに表示します。' : ''}<br><b>バーを${ganttMode !== 'project' ? `上下(別の${ganttMode === 'all' ? '職長・協力業者' : '職長'}・「施工担当 未定」の行)へドラッグすると施工担当を、` : ''}左右へドラッグすると着工日(工期の日数はそのまま)を変更できます</b>(スマートフォンはバーを長押ししてから動かします)。日付を動かしたときは、保存前に「着工予定日」か「着工確定日」かを選びます。変更は変更履歴に記録されます。</p>`;
+  <p class="muted">※表示期間(${W.from.slice(0, 4)}年${+W.from.slice(5, 7)}月${W.from.slice(0, 7) === W.to.slice(0, 7) ? '' : `〜${+W.to.slice(5, 7)}月`})にかかる工事のうち、その期間に施工中・着工前だった工事と、その期間中に完工した工事を表示します。表示期間より前に完工した工事は表示しません(表示月を切り替えると対象も切り替わります)。工期は工程会議で確定した着工日・完工日を優先し、未確定の場合は見積時の予定日で表示します。バーをクリックすると案件照会を開きます。${ganttMode === 'crew' ? '自社職人別は施工担当が「自社職長」の工事を職長ごとに表示します(協力業者の工事は全数・工事別で確認できます)。' : ganttMode === 'all' ? '全数は自社職長・協力業者・未定のすべての工事を担当ごとに表示します。' : ''}<br><b>バーを${ganttMode !== 'project' ? `上下(別の${ganttMode === 'all' ? '職長・協力業者' : '職長'}・「施工担当 未定」の行)へドラッグすると施工担当を、` : ''}左右へドラッグすると着工日(工期の日数はそのまま)を、バーの右端のつまみをドラッグすると完工日を変更できます</b>(スマートフォンはバーを長押ししてから動かします)。日付を動かしたときは、保存前に「予定日」か「確定日」かを選びます。変更は変更履歴に記録されます。</p>`;
 }
 /* ガントチャート:バーをドラッグして施工担当(職長)を変更。マウスは押して動かす、タッチは長押し(0.35秒)で開始 */
 let ganttDrag = null, ganttJustDragged = false;
@@ -706,22 +712,27 @@ function ganttStart(e) {
   ganttDrag = {bar, pid: bar.dataset.pid, x0: e.clientX, y0: e.clientY, active: false, touch, row: null, ghost: null, timer: null, dx: 0,
     cw: Number(gt && gt.dataset.cw) || 22, srcCrew: src && src.dataset.crew !== undefined ? src.dataset.crew : undefined, wrap: bar.closest('.gantt-wrap'), scroll0: 0};
   ganttDrag.scroll0 = ganttDrag.wrap ? ganttDrag.wrap.scrollLeft : 0;
+  ganttDrag.end = !!e.target.closest('.gh-r'); ganttDrag.w0 = bar.offsetWidth; // 右端のつまみ:完工日だけを動かす
   if (touch) ganttDrag.timer = setTimeout(() => { if (ganttDrag) ganttActivate(ganttDrag.x0, ganttDrag.y0); }, 350);
 }
 function ganttActivate(x, y) {
-  const g = ganttDrag; g.active = true; g.bar.classList.add('dragging');
+  const g = ganttDrag; g.active = true; g.bar.classList.add(g.end ? 'resizing' : 'dragging');
   const gh = document.createElement('div'); gh.className = 'gantt-ghost'; gh.style.background = getComputedStyle(g.bar).backgroundColor;
   document.body.appendChild(gh); g.ghost = gh; ganttMoveGhost(x, y);
   if (navigator.vibrate) try { navigator.vibrate(15); } catch (e) {}
 }
 function ganttMoveGhost(x, y) {
   const g = ganttDrag; g.ghost.style.left = x + 'px'; g.ghost.style.top = y + 'px';
-  const r = ganttRowAt(x, y); if (r !== g.row) { if (g.row) g.row.classList.remove('drop-on'); g.row = r; if (r) r.classList.add('drop-on'); }
+  const r = g.end ? null : ganttRowAt(x, y); if (r !== g.row) { if (g.row) g.row.classList.remove('drop-on'); g.row = r; if (r) r.classList.add('drop-on'); }
   const w = g.wrap; if (w) { const b = w.getBoundingClientRect(); if (x > b.right - 30) w.scrollLeft += 12; else if (x < b.left + 30) w.scrollLeft -= 12; } // 端で横スクロール
   // 横方向の移動量(日数)。チャートの自動スクロール分も含める
   g.dx = Math.round((x - g.x0 + (w ? w.scrollLeft - g.scroll0 : 0)) / g.cw);
   const p = projOf(g.pid), sp = projSpan(p), to = g.row ? g.row.dataset.crew : g.srcCrew;
   const md = v => v ? +v.slice(5, 7) + '/' + +v.slice(8, 10) : '';
+  if (g.end) { // 完工日:着工日より前にはできない。バーの長さもその場で伸び縮みさせる
+    g.dx = Math.max(g.dx, -dayDiff(sp.e, sp.s)); g.bar.style.width = Math.max(g.cw - 2, g.w0 + g.dx * g.cw) + 'px';
+    g.ghost.textContent = `${p.no} 完工 ${md(sp.e)} → ${md(addDays(sp.e, g.dx))}${g.dx ? `(${g.dx > 0 ? '+' : ''}${g.dx}日)` : ''}`; return;
+  }
   g.ghost.textContent = `${p.no} 着工 ${md(addDays(sp.s, g.dx))}〜完工 ${md(addDays(sp.e, g.dx))}${g.dx ? `(${g.dx > 0 ? '+' : ''}${g.dx}日)` : ''}${to !== undefined && to !== g.srcCrew ? ' → ' + crewLabel(to) : ''}`;
 }
 function ganttMove(e) {
@@ -733,9 +744,11 @@ function ganttMove(e) {
 function ganttEnd(e) {
   const g = ganttDrag; if (!g) return; clearTimeout(g.timer); ganttDrag = null;
   if (!g.active) return;
-  g.bar.classList.remove('dragging'); if (g.ghost) g.ghost.remove(); if (g.row) g.row.classList.remove('drop-on');
+  g.bar.classList.remove('dragging', 'resizing'); if (g.ghost) g.ghost.remove(); if (g.row) g.row.classList.remove('drop-on');
+  if (g.end) { g.bar.style.width = g.w0 + 'px'; }
   ganttJustDragged = true; setTimeout(() => { ganttJustDragged = false; }, 50);
   if (e.type === 'pointercancel') return;
+  if (g.end) { ganttChangeEnd(g.pid, g.dx); return; }
   const to = g.row ? g.row.dataset.crew : g.srcCrew; // 行の外で離したときは担当はそのまま
   ganttChange(g.pid, to === g.srcCrew ? undefined : to, g.dx);
 }
@@ -772,10 +785,33 @@ function ganttChange(pid, key, dx) { // key: undefined=担当は変えない / '
   }, '変更する');
   if (dateChg) $('#modal-save').disabled = true; // 予定/確定を選ぶまで保存できない
 }
+function ganttChangeEnd(pid, dx) { // バー右端のドラッグ:完工日だけを変更(工期が伸び縮みする)
+  if (!dx) return;
+  const p = projOf(pid), d = dealOf(p.dealId), sp = projSpan(p), ne = addDays(sp.e, dx), canFix = !!p.actualStart;
+  const html = `<p style="margin-top:0"><b>${esc(p.no)} ${esc(d.title)}</b> の完工日を変更します。</p>
+    <div class="preview" style="font-size:15px">完工日:${esc(sp.e)} → <b>${esc(ne)}</b>(${dx > 0 ? '+' : ''}${dx}日)<br>着工日:${esc(sp.s)}(変更なし)/ 工期 ${dayDiff(sp.e, sp.s) + 1}日 → <b>${dayDiff(ne, sp.s) + 1}日</b></div>
+    <p style="margin:14px 0 6px"><b>この完工日をどちらとして保存しますか? *</b></p>
+    <div class="kind-pick">
+      <button type="button" data-kind="plan" data-what="完工" onclick="ganttPickKind(this)"><b>完工予定日</b><span>見積時の予定日(完工予定日)を変更します。工程会議でまだ確定していない段階の調整に。</span></button>
+      <button type="button" data-kind="fix" data-what="完工" onclick="ganttPickKind(this)" ${canFix ? '' : 'disabled'}><b>完工確定日</b><span>${canFix ? '工程会議で確定した日(確定完工日)として登録します。会議日は本日になります。' : '着工日がまだ確定していないため選べません。先に着工確定日を登録してください。'}</span></button>
+    </div>
+    ${p.actualEnd ? '<p class="muted" style="margin:6px 0 0">※この工事は完工日が確定済みです。「完工予定日」を選ぶと予定日だけが変わり、チャートは確定日のまま表示されます。</p>' : ''}
+    ${canFix && ne <= today() ? `<p class="muted" style="margin:6px 0 0">※完工確定日を今日(${today()})以前にすると、この工事は「完工」になります。</p>` : ''}
+    <label class="fld" style="margin-top:12px"><span>変更理由・メモ(任意。工程メモに追記されます)</span><input id="ga-note" autocomplete="off" placeholder="例:内装材の撤去に時間がかかるため完工を5日延長"></label>`;
+  openModal('工程の変更(完工日)', html, () => {
+    const on = $('#modal-body .kind-pick button.on'); if (!on) { $('#modal-err').textContent = '「完工予定日」か「完工確定日」かを選んでください'; return false; }
+    const kind = on.dataset.kind, note = $('#ga-note').value.trim(); let msg;
+    if (kind === 'plan') { const v = p.actualEnd ? addDays(p.end || sp.e, dx) : ne; if (p.start && v < p.start) return err('完工予定日は着工予定日以降にしてください'); p.end = v; msg = `完工予定日 ${v}`; }
+    else { if (ne < p.actualStart) return err('完工確定日は確定着工日以降にしてください'); p.actualEnd = ne; p.meetingDate = today(); msg = `完工確定日 ${ne}`; }
+    if (note) p.scheduleNote = (p.scheduleNote ? p.scheduleNote + '\n' : '') + `${today()} ${msg}:${note}`;
+    toast(`${p.no}:${msg} に変更しました`);
+  }, '変更する');
+  $('#modal-save').disabled = true; // 予定/確定を選ぶまで保存できない
+}
 function ganttPickKind(btn) {
   btn.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === btn));
   $('#modal-save').disabled = false; $('#modal-err').textContent = '';
-  $('#modal-save').textContent = btn.dataset.kind === 'fix' ? '着工確定日として保存' : '着工予定日として保存';
+  const w = btn.dataset.what || '着工'; $('#modal-save').textContent = w + (btn.dataset.kind === 'fix' ? '確定日として保存' : '予定日として保存');
 }
 document.addEventListener('pointerdown', ganttStart);
 document.addEventListener('pointermove', ganttMove, {passive: false});
