@@ -905,7 +905,9 @@ function ganttMoveGhost(x, y) {
   const el2 = document.elementFromPoint(x, y), tray = !!(el2 && el2.closest('.gcards, .gcards-head')) && !!p.placed && !p.actualStart;
   if (tray !== !!g.tray) { g.tray = tray; const t = $('.gcards'); if (t) t.classList.toggle('tray-on', tray); }
   if (tray) { g.ghost.textContent = `${p.no} 仮置きを解除してカードに戻す`; return; }
-  if (p.actualStart && g.dx) { g.ghost.textContent = `🔒 ${p.no} 着工日は確定済みのため、スライドでは動かせません`; return; }
+  if (p.actualStart) { // 着工日確定:日付は動かさず、担当の付け替えだけ受け付ける(横方向のずれは無視)
+    if (to !== undefined && to !== g.srcCrew) { g.ghost.textContent = `${p.no} → ${crewLabel(to)}(着工日 ${md(sp.s)} は確定のまま)`; return; }
+    if (g.dx) { g.ghost.textContent = `🔒 ${p.no} 着工日は確定済みのため、スライドでは動かせません`; return; } }
   g.ghost.textContent = `${p.no} 着工 ${md(addDays(sp.s, g.dx))}〜完工 ${md(addDays(sp.e, g.dx))}${g.dx ? `(${g.dx > 0 ? '+' : ''}${g.dx}日)` : ''}${to !== undefined && to !== g.srcCrew ? ' → ' + crewLabel(to) : ''}`;
 }
 function ganttMove(e) {
@@ -925,9 +927,14 @@ function ganttEnd(e) {
   if (g.end) { if (g.dx && projOf(g.pid).actualEnd) { ganttLocked(g.pid, '完工日'); return; } ganttChangeEnd(g.pid, g.dx); return; }
   if (g.card) { if (!g.row || !g.day) return; const k = g.row.dataset.crew; ganttChange(g.pid, k, 0, {start: g.day, fromCard: true}); return; }
   if (g.tray) { ganttUnplace(g.pid); return; }
-  if (g.dx && projOf(g.pid).actualStart) { ganttLocked(g.pid, '着工日'); return; } // 確定した日付はスライド不可
   const to = g.row ? g.row.dataset.crew : g.srcCrew; // 行の外で離したときは担当はそのまま
-  ganttChange(g.pid, to === g.srcCrew ? undefined : to, g.dx);
+  const crewMove = to !== undefined && to !== g.srcCrew;
+  if (projOf(g.pid).actualStart) { // 着工日が確定:担当の付け替えはOK(日付はそのまま)、日付だけのスライドはエラー
+    if (crewMove) { ganttChange(g.pid, to, 0); return; }
+    if (g.dx) { ganttLocked(g.pid, '着工日'); return; }
+    return;
+  }
+  ganttChange(g.pid, crewMove ? to : undefined, g.dx);
 }
 const crewParse = k => { if (!k) return {type: '', name: ''}; const i = k.indexOf(':'); return i < 0 ? {type: '自社職長', name: k} : {type: k.slice(0, i), name: k.slice(i + 1)}; };
 const crewLabel = k => { const c = crewParse(k); return c.name ? (c.type === '協力業者' ? '協力業者 ' : '') + c.name : '未定'; };
