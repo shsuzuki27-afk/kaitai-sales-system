@@ -63,7 +63,7 @@ tr.sel td{background:#fdf3ec}
 .bar-row{display:grid;grid-template-columns:110px 1fr 120px;gap:8px;align-items:center;margin:6px 0;font-size:12px}
 .bar-track{background:#eef0ec;border-radius:4px;height:16px;overflow:hidden}
 .bar{height:100%;border-radius:4px}
-.legend{font-size:11px;color:var(--muted);display:flex;gap:14px;margin-bottom:6px}
+.legend{font-size:11px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 14px;margin-bottom:6px}.legend>span{white-space:nowrap}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 .vbars{display:flex;align-items:flex-end;gap:10px;height:150px;padding-top:10px}
 .vbar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11px;color:var(--muted)}
@@ -93,6 +93,10 @@ tr.sel td{background:#fdf3ec}
 .gantt .gbar.drag{cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .gantt .gr.drop-on{background:rgba(47,93,80,.12);outline:2px dashed var(--accent2);outline-offset:-2px}
 .gantt .gbar.dragging{opacity:.35}
+.gantt .gbar.endplan::after{content:'';position:absolute;right:0;top:0;bottom:0;width:min(35%,44px);background:repeating-linear-gradient(45deg,rgba(255,255,255,.5) 0 3px,transparent 3px 7px);pointer-events:none}
+.gantt .gbar.plan{outline:1.5px dashed rgba(0,0,0,.35);outline-offset:-1.5px}
+.gantt .gbar.clash{box-shadow:0 0 0 2px var(--ng)!important}
+.gcards.tray-on{outline:2px dashed var(--accent2);outline-offset:4px;border-radius:8px;background:rgba(47,93,80,.06)}
 .gantt .gh-r{position:absolute;top:0;right:0;bottom:0;width:9px;cursor:ew-resize;background:linear-gradient(90deg,transparent 3px,rgba(255,255,255,.75) 3px 5px,transparent 5px);touch-action:none}
 .gantt .gbar:hover .gh-r{background-color:rgba(0,0,0,.18)}
 @media (pointer:coarse){.gantt .gh-r{width:16px;background:linear-gradient(90deg,transparent 6px,rgba(255,255,255,.85) 6px 9px,transparent 9px)}}
@@ -117,6 +121,7 @@ tr.drill-sub>td{background:#fbfbf9;padding:6px 10px 12px 26px!important}
 tr.drill-total td{font-weight:700;background:#f6f7f4}
 .gantt-ghost{position:fixed;z-index:1000;pointer-events:none;height:22px;line-height:22px;padding:0 8px;border-radius:4px;color:#fff;font-size:12px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.3);transform:translate(-50%,-130%)}
 .gantt .gsec{grid-column:1/-1;background:#eef0ec;border-bottom:1px solid var(--line);padding:3px 8px;font-size:11px;font-weight:700;color:var(--muted)}
+.lockmsg{display:flex;gap:14px;align-items:flex-start}.lockicon{flex:none;width:34px;height:34px;border-radius:50%;background:var(--ng);color:#fff;font-weight:700;font-size:20px;display:flex;align-items:center;justify-content:center}
 .gcards-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:14px 0 8px}.gcards-head h4{margin:0;font-size:14px}.gcards-head .muted{font-size:12px}
 .gcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
 .gcard{position:relative;background:#fff;border:1px solid var(--line);border-left:5px solid #8a928d;border-radius:8px;padding:10px 12px 26px;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font-size:12px;line-height:1.5;transition:box-shadow .15s}
@@ -358,7 +363,7 @@ function sample() {
       {code:'A', name:'本社', addr:'〒300-0000 茨城県架空市サンプル町1-2-3', tel:'TEL 000-000-0000'},
       {code:'T', name:'東京支店', addr:'〒100-0000 東京都架空区サンプル1-1-1', tel:'TEL 00-0000-0000'}
     ],
-    seq: {'2610': 1, '2611': 4},
+    seq: {'2610': 4, '2611': 7, '2612': 2},
     users: [
       {id:'u1', loginId:'admin', name:'山田 管理', role:'管理者', branch:'A', active:true, created:'2026-07-01', pw:'demo1234'},
       {id:'u2', loginId:'suzuki', name:'鈴木', role:'営業スタッフ', branch:'A', active:true, created:'2026-07-01', pw:'demo1234'},
@@ -369,6 +374,7 @@ function sample() {
       {id:'u7', loginId:'kato', name:'加藤', role:'職長', branch:'A', active:true, created:'2026-07-01', pw:'demo1234', managerId:'u1'},
       {id:'u8', loginId:'kimura', name:'木村', role:'作業員', branch:'A', active:true, created:'2026-07-01', pw:'demo1234'},
       {id:'u9', loginId:'sasaki', name:'佐々木', role:'事務スタッフ', branch:'A', active:true, created:'2026-07-01', pw:'demo1234'},
+      {id:'u11', loginId:'watanabe', name:'渡辺', role:'職長', branch:'A', active:true, created:'2026-12-01', pw:'demo1234', managerId:'u1'},
       {id:'u10', loginId:'mori', name:'森 役員', role:'役員', branch:'A', active:true, created:'2026-07-01', pw:'demo1234'}
     ],
     deals: [
@@ -381,6 +387,14 @@ function sample() {
       {id:'d4', no:'', branch:'', customer:'田中 花子 様', title:'空き家 解体工事', address:'架空市さくら台8-12', structure:'木造', area:80, team:'小規模解体', owner:'伊藤', source:'Web問合せ', status:'見込み', prob:'A', created:'2026-11-12', note:'現地調査 11/28 予定。補助金の利用を検討中', start:'2027-01-15', end:'2027-02-05'},
       {id:'d9', no:'A2611003', branch:'A', customer:'小川 誠 様', title:'小川様邸 解体工事', address:'架空市あおば台3-7', structure:'木造', area:140, team:'小規模解体', owner:'伊藤', source:'紹介', status:'受注', prob:'A', created:'2026-11-20', note:'年明けに新築着工予定。前面道路が狭く4t車まで', start:'2026-12-14', end:'2027-01-08'},
       {id:'d10', no:'A2611004', branch:'A', customer:'株式会社サンプル商会', title:'旧倉庫・事務所棟 解体工事', address:'架空市港町6-2', structure:'S造', area:450, team:'小規模解体', owner:'中村', source:'リピート', status:'受注', prob:'A', created:'2026-11-26', note:'倉庫内の残置物撤去を含む', start:'2026-12-21', end:'2027-02-10'},
+      {id:'d11', no:'A2610002', branch:'A', customer:'中島 健一 様', title:'中島様邸 解体工事', address:'架空市みずほ台5-8', structure:'木造', area:110, team:'小規模解体', owner:'鈴木', source:'紹介', status:'受注', prob:'A', created:'2026-10-03', note:'', start:'2026-11-24', end:'2026-12-04'},
+      {id:'d12', no:'T2610003', branch:'T', customer:'株式会社サンプル物流', title:'倉庫棟 解体工事(S造)', address:'架空市臨海2-14', structure:'S造', area:820, team:'大規模・公共', owner:'高橋', source:'不動産会社', status:'受注', prob:'A', created:'2026-10-09', note:'', start:'2026-12-01', end:'2026-12-26'},
+      {id:'d13', no:'A2610004', branch:'A', customer:'株式会社サンプル住宅', title:'木造アパート 解体工事', address:'架空市さかえ町1-22', structure:'木造', area:260, team:'小規模解体', owner:'伊藤', source:'リピート', status:'受注', prob:'A', created:'2026-10-21', note:'', start:'2026-12-07', end:'2026-12-28'},
+      {id:'d14', no:'A2611005', branch:'A', customer:'大西 隆 様', title:'店舗併用住宅 解体工事', address:'架空市本町3-6', structure:'木造・一部S造', area:150, team:'小規模解体', owner:'中村', source:'Web問合せ', status:'受注', prob:'A', created:'2026-11-04', note:'', start:'2026-12-22', end:'2027-01-15'},
+      {id:'d15', no:'T2611006', branch:'T', customer:'架空県 住宅供給公社', title:'旧研修所 解体工事(RC造)', address:'架空市北丘7-1', structure:'RC造', area:1500, team:'大規模・公共', owner:'高橋', source:'入札', status:'受注', prob:'A', created:'2026-11-05', note:'', start:'2027-01-12', end:'2027-03-19'},
+      {id:'d16', no:'A2611007', branch:'A', customer:'石川 様', title:'車庫・物置 解体', address:'架空市ひばり野2-9', structure:'その他', area:30, team:'小規模解体', owner:'中村', source:'紹介', status:'受注', prob:'A', created:'2026-11-14', note:'', start:'2026-12-08', end:'2026-12-11'},
+      {id:'d17', no:'A2612001', branch:'A', customer:'森田 様', title:'空き家 解体工事(補助金利用)', address:'架空市わかば台4-3', structure:'木造', area:90, team:'小規模解体', owner:'伊藤', source:'Web問合せ', status:'受注', prob:'A', created:'2026-11-16', note:'', start:'2026-12-15', end:'2026-12-25'},
+      {id:'d18', no:'A2612002', branch:'A', customer:'株式会社サンプル製作所', title:'工場付属棟 解体工事', address:'架空市工業団地2', structure:'S造', area:480, team:'小規模解体', owner:'鈴木', source:'リピート', status:'受注', prob:'A', created:'2026-11-20', note:'', start:'2027-01-06', end:'2027-01-29'},
       {id:'d7', no:'', branch:'', customer:'山本 様', title:'物置・ブロック塀 撤去', address:'架空市ひばり野4-3', structure:'その他', area:15, team:'小規模解体', owner:'中村', source:'紹介', status:'見込み', prob:'C', created:'2026-11-18', note:''}
     ],
     estimates: [
@@ -392,17 +406,30 @@ function sample() {
       {id:'e3', dealId:'d3', no:'A2611001-01', ver:1, branch:'A', createdAt:'2026-11-05', issued:'2026-11-05', validDays:60, expenseRate:6, status:'提出済', createdBy:'高橋', items:[it('仮設工事','仮設工事','式',1,5200000),it('解体工事','建物解体(RC造)','㎡',1800,19000),it('解体工事','基礎・杭撤去','式',1,4500000),it('産廃処分','産廃処分(コンクリートがら)','t',1400,3500),it('産廃処分','産廃処分(混合廃棄物)','㎥',80,18000)]},
       {id:'e7', dealId:'d9', no:'A2611003-01', ver:1, branch:'A', createdAt:'2026-11-22', issued:'2026-11-22', validDays:30, expenseRate:8, status:'受注', adopted:true, createdBy:'伊藤', items:[it('仮設工事','仮設工事(足場・養生シート)','式',1,300000),it('解体工事','建物解体(木造)','㎡',140,8000),it('解体工事','基礎撤去','式',1,280000),it('産廃処分','産廃処分(混合廃棄物)','㎥',25,18000)]},
       {id:'e8', dealId:'d10', no:'A2611004-01', ver:1, branch:'A', createdAt:'2026-11-28', issued:'2026-11-28', validDays:30, expenseRate:7, status:'受注', adopted:true, createdBy:'中村', items:[it('仮設工事','仮設工事(足場・養生)','式',1,650000),it('解体工事','建物解体(S造)','㎡',450,9500),it('産廃処分','産廃処分(混合廃棄物)','㎥',40,17000),it('付帯工事','整地','㎡',600,500)]},
+      {id:'e11', dealId:'d11', no:'A2610002-01', ver:1, branch:'A', createdAt:'2026-10-08', issued:'2026-10-08', validDays:30, expenseRate:8, status:'受注', adopted:true, createdBy:'鈴木', items:[it('仮設工事','仮設工事(足場・養生シート)','式',1,250000),it('解体工事','建物解体(木造)','㎡',110,8000),it('解体工事','基礎撤去','式',1,220000),it('産廃処分','産廃処分(混合廃棄物)','㎥',18,18000)]},
+      {id:'e12', dealId:'d12', no:'T2610003-01', ver:1, branch:'T', createdAt:'2026-10-20', issued:'2026-10-20', validDays:30, expenseRate:7, status:'受注', adopted:true, createdBy:'高橋', items:[it('仮設工事','仮設工事(防音パネル・養生)','式',1,900000),it('解体工事','建物解体(S造)','㎡',820,7500),it('産廃処分','産廃処分(混合廃棄物)','㎥',60,17000),it('付帯工事','土間コンクリート撤去','㎡',600,1500)]},
+      {id:'e13', dealId:'d13', no:'A2610004-01', ver:1, branch:'A', createdAt:'2026-10-26', issued:'2026-10-26', validDays:30, expenseRate:8, status:'受注', adopted:true, createdBy:'伊藤', items:[it('仮設工事','仮設工事(足場・養生シート)','式',1,420000),it('解体工事','建物解体(木造2階建)','㎡',260,8500),it('産廃処分','産廃処分(混合廃棄物)','㎥',35,18000),it('付帯工事','ブロック塀撤去','m',24,6000)]},
+      {id:'e14', dealId:'d14', no:'A2611005-01', ver:1, branch:'A', createdAt:'2026-11-10', issued:'2026-11-10', validDays:30, expenseRate:8, status:'受注', adopted:true, createdBy:'中村', items:[it('仮設工事','仮設工事(足場・養生シート)','式',1,300000),it('解体工事','建物解体(木造・一部S造)','㎡',150,9500),it('付帯工事','アスベスト事前調査','式',1,180000),it('産廃処分','産廃処分(混合廃棄物)','㎥',25,18000)]},
+      {id:'e15', dealId:'d15', no:'T2611006-01', ver:1, branch:'T', createdAt:'2026-11-12', issued:'2026-11-12', validDays:30, expenseRate:6, status:'受注', adopted:true, createdBy:'高橋', items:[it('仮設工事','仮設工事(足場・防音パネル)','式',1,3800000),it('解体工事','建物解体(RC造)','㎡',1500,13000),it('産廃処分','産廃処分(コンクリートがら)','t',1100,2500),it('付帯工事','アスベスト除去','式',1,1500000)]},
+      {id:'e16', dealId:'d16', no:'A2611007-01', ver:1, branch:'A', createdAt:'2026-11-18', issued:'2026-11-18', validDays:30, expenseRate:8, status:'受注', adopted:true, createdBy:'中村', items:[it('解体工事','車庫・物置 解体','式',1,420000),it('産廃処分','産廃処分(混合廃棄物)','㎥',6,18000),it('付帯工事','整地','㎡',40,500)]},
+      {id:'e17', dealId:'d17', no:'A2612001-01', ver:1, branch:'A', createdAt:'2026-12-01', issued:'2026-12-01', validDays:30, expenseRate:8, status:'受注', adopted:true, createdBy:'伊藤', items:[it('仮設工事','仮設工事(養生シート)','式',1,180000),it('解体工事','建物解体(木造)','㎡',90,8000),it('産廃処分','産廃処分(混合廃棄物)','㎥',14,18000)]},
+      {id:'e18', dealId:'d18', no:'A2612002-01', ver:1, branch:'A', createdAt:'2026-12-02', issued:'2026-12-02', validDays:30, expenseRate:7, status:'受注', adopted:true, createdBy:'鈴木', items:[it('仮設工事','仮設工事(養生)','式',1,450000),it('解体工事','建物解体(S造)','㎡',480,8000),it('産廃処分','産廃処分(混合廃棄物)','㎥',30,17000),it('付帯工事','機械基礎撤去','式',1,600000)]},
       {id:'e6', dealId:'d8', no:'T2611002-01', ver:1, branch:'T', createdAt:'2026-11-08', issued:'2026-11-12', validDays:30, expenseRate:8, status:'失注', createdBy:'高橋', items:[it('仮設工事','養生','式',1,60000),it('解体工事','内装解体','㎡',200,4000),it('産廃処分','産廃処分(混合廃棄物)','㎥',30,18000)]}
     ],
     drafts: {},
     leaves: [
       {id:'lv1', userId:'u6', userName:'小林', from:'2026-12-24', to:'2026-12-24', kind:'全日', days:1, reason:'私用', status:'申請中', appliedAt:'2026-12-08', approver:'', decidedAt:'', comment:''},
       {id:'lv2', userId:'u2', userName:'鈴木', from:'2026-12-25', to:'2026-12-25', kind:'午後半休', days:0.5, reason:'通院', status:'申請中', appliedAt:'2026-12-09', approver:'', decidedAt:'', comment:''},
-      {id:'lv3', userId:'u7', userName:'加藤', from:'2026-11-27', to:'2026-11-27', kind:'全日', days:1, reason:'家族行事', status:'承認', appliedAt:'2026-11-20', approver:'山田 管理', decidedAt:'2026-11-21', comment:''}
+      {id:'lv3', userId:'u7', userName:'加藤', from:'2026-11-27', to:'2026-11-27', kind:'全日', days:1, reason:'家族行事', status:'承認', appliedAt:'2026-11-20', approver:'山田 管理', decidedAt:'2026-11-21', comment:''},
+      {id:'lv4', userId:'u7', userName:'加藤', from:'2026-12-18', to:'2026-12-18', kind:'全日', days:1, reason:'子どもの行事', status:'承認', appliedAt:'2026-12-01', approver:'山田 管理', decidedAt:'2026-12-02', comment:''},
+      {id:'lv5', userId:'u6', userName:'小林', from:'2026-12-11', to:'2026-12-11', kind:'午後半休', days:0.5, reason:'通院', status:'承認', appliedAt:'2026-12-04', approver:'山田 管理', decidedAt:'2026-12-04', comment:''},
+      {id:'lv6', userId:'u4', userName:'伊藤', from:'2026-12-28', to:'2026-12-28', kind:'全日', days:1, reason:'私用', status:'申請中', appliedAt:'2026-12-09', approver:'', decidedAt:'', comment:''},
+      {id:'lv7', userId:'u5', userName:'中村', from:'2026-12-14', to:'2026-12-14', kind:'午前半休', days:0.5, reason:'役所の手続き', status:'却下', appliedAt:'2026-12-07', approver:'森 役員', decidedAt:'2026-12-08', comment:'14日午前は石川様の現地確認があるため、別日でお願いします'},
+      {id:'lv8', userId:'u11', userName:'渡辺', from:'2027-01-08', to:'2027-01-08', kind:'全日', days:1, reason:'私用', status:'申請中', appliedAt:'2026-12-10', approver:'', decidedAt:'', comment:''}
     ],
     calendar: {weeklyOff: [0], useNational: true,
       off: {'2026-12-29':'年末年始休暇','2026-12-30':'年末年始休暇','2026-12-31':'年末年始休暇','2027-01-02':'年末年始休暇','2027-01-03':'年末年始休暇','2027-01-04':'年末年始休暇'},
-      work: {}, national: NATIONAL_SEED, nationalMeta: {source: '内蔵データ(内閣府「国民の祝日」CSVより 2025〜2027年)', fetchedAt: '', checkedAt: ''}},
+      work: {'2026-12-27':'出勤日(年末の工程調整)'}, national: NATIONAL_SEED, nationalMeta: {source: '内蔵データ(内閣府「国民の祝日」CSVより 2025〜2027年)', fetchedAt: '', checkedAt: ''}},
     logs: [
       {id:'l1', at:'2026-10-01 10:05', user:'小林', role:'職長', target:'工程会議', ref:'A2154', action:'変更', changes:[{label:'施工担当区分', before:'', after:'自社職長'}, {label:'施工担当', before:'', after:'小林'}, {label:'確定着工日', before:'', after:'2026-10-05'}, {label:'確定完工日', before:'', after:'2026-11-10'}]},
       {id:'l2', at:'2026-10-03 16:40', user:'小林', role:'職長', target:'工程会議', ref:'A2154', action:'変更', changes:[{label:'確定着工日', before:'2026-10-05', after:'2026-10-06'}, {label:'工程メモ', before:'', after:'雨天で着工を1日順延'}]},
@@ -416,13 +443,24 @@ function sample() {
       {id:'p1', no:'A2154', dealId:'d1', estimateId:'e1', created:'2026-09-10', contract:2160000, start:'2026-10-05', end:'2026-11-10', ec:'締結済', ecSent:'2026-09-08', ecSigned:'2026-09-10', actualStart:'2026-10-06', actualEnd:'2026-11-12', crewType:'自社職長', crewName:'小林', meetingDate:'2026-10-01', scheduleNote:'雨天で2日延長'},
       {id:'p2', no:'T2036', dealId:'d2', estimateId:'e2', created:'2026-08-08', contract:33170000, start:'2026-09-01', end:'2027-01-31', ec:'締結済', ecSent:'2026-08-05', ecSigned:'2026-08-08', actualStart:'2026-09-01', actualEnd:'', crewType:'協力業者', crewName:'有限会社サンプル重機', meetingDate:'2026-11-16', scheduleNote:'躯体解体 4階→3階へ。12月中旬にコンがら搬出のピーク'},
       {id:'p3', no:'A2611003', dealId:'d9', estimateId:'e7', created:'2026-11-30', contract:2322000, start:'2026-12-14', end:'2027-01-08', ec:'締結済', ecSent:'2026-11-27', ecSigned:'2026-11-30', actualStart:'', actualEnd:'', crewType:'', crewName:'', meetingDate:'', scheduleNote:''},
-      {id:'p4', no:'A2611004', dealId:'d10', estimateId:'e8', created:'2026-12-03', contract:6318350, start:'2026-12-21', end:'2027-02-10', ec:'送付済', ecSent:'2026-12-03', ecSigned:'', actualStart:'', actualEnd:'', crewType:'', crewName:'', meetingDate:'', scheduleNote:''}
+      {id:'p4', no:'A2611004', dealId:'d10', estimateId:'e8', created:'2026-12-03', contract:6318350, start:'2026-12-21', end:'2027-02-10', ec:'送付済', ecSent:'2026-12-03', ecSigned:'', actualStart:'', actualEnd:'', crewType:'', crewName:'', meetingDate:'', scheduleNote:''},
+      {id:'p5', no:'A2610002', dealId:'d11', estimateId:'e11', created:'2026-10-15', contract:1807920, start:'2026-11-24', end:'2026-12-04', ec:'締結済', ecSent:'2026-10-13', ecSigned:'2026-10-15', actualStart:'2026-11-24', actualEnd:'2026-12-04', crewType:'自社職長', crewName:'小林', meetingDate:'2026-11-16', scheduleNote:'12/4 完工。近隣への挨拶済み'},
+      {id:'p6', no:'T2610003', dealId:'d12', estimateId:'e12', created:'2026-10-30', contract:9597900, start:'2026-12-01', end:'2026-12-26', ec:'締結済', ecSent:'2026-10-28', ecSigned:'2026-10-30', actualStart:'2026-12-01', actualEnd:'', crewType:'自社職長', crewName:'加藤', meetingDate:'2026-11-24', scheduleNote:'鉄骨はスクラップ売却。12月中旬に搬出ピーク'},
+      {id:'p7', no:'A2610004', dealId:'d13', estimateId:'e13', created:'2026-11-09', contract:3676320, start:'2026-12-07', end:'2026-12-28', ec:'締結済', ecSent:'2026-11-06', ecSigned:'2026-11-09', actualStart:'2026-12-07', actualEnd:'', crewType:'自社職長', crewName:'小林', meetingDate:'2026-11-30', scheduleNote:''},
+      {id:'p8', no:'A2611005', dealId:'d14', estimateId:'e14', created:'2026-11-20', contract:2543400, start:'2026-12-22', end:'2027-01-15', ec:'送付済', ecSent:'2026-11-20', ecSigned:'', actualStart:'2026-12-22', actualEnd:'', crewType:'自社職長', crewName:'小林', meetingDate:'2026-11-30', scheduleNote:'アパート現場と工期が重なるため要調整'},
+      {id:'p9', no:'T2611006', dealId:'d15', estimateId:'e15', created:'2026-11-27', contract:29203000, start:'2027-01-12', end:'2027-03-19', ec:'締結済', ecSent:'2026-11-25', ecSigned:'2026-11-27', actualStart:'2027-01-12', actualEnd:'', crewType:'協力業者', crewName:'有限会社サンプル重機', meetingDate:'2026-12-07', scheduleNote:'年明け着工。近隣説明会 12/20'},
+      {id:'p10', no:'A2611007', dealId:'d16', estimateId:'e16', created:'2026-11-26', contract:591840, start:'2026-12-08', end:'2026-12-11', ec:'締結済', ecSent:'2026-11-24', ecSigned:'2026-11-26', actualStart:'', actualEnd:'', crewType:'', crewName:'', meetingDate:'', scheduleNote:'施主の都合で着工日が未定'},
+      {id:'p11', no:'A2612001', dealId:'d17', estimateId:'e17', created:'2026-12-03', contract:1244160, start:'2026-12-15', end:'2026-12-25', ec:'締結済', ecSent:'2026-12-02', ecSigned:'2026-12-03', actualStart:'2026-12-15', actualEnd:'', crewType:'', crewName:'', meetingDate:'2026-12-07', scheduleNote:'補助金の交付決定に合わせ着工日だけ先に確定。施工担当は次回会議で決定'},
+      {id:'p12', no:'A2612002', dealId:'d18', estimateId:'e18', created:'2026-12-08', contract:5778000, start:'2027-01-06', end:'2027-01-29', ec:'送付済', ecSent:'2026-12-08', ecSigned:'', actualStart:'', actualEnd:'', crewType:'自社職長', crewName:'加藤', meetingDate:'', scheduleNote:'担当は加藤で内定。工場の稼働停止日が決まり次第、着工日を確定'}
     ],
     invoices: [
       {id:'i1', no:'INV-001', projectId:'p2', date:'2026-09-30', cumRate:15, amount:4975500},
       {id:'i2', no:'INV-002', projectId:'p1', date:'2026-10-31', cumRate:60, amount:1296000},
       {id:'i3', no:'INV-003', projectId:'p2', date:'2026-10-31', cumRate:40, amount:8292500},
-      {id:'i4', no:'INV-004', projectId:'p1', date:'2026-11-15', cumRate:100, amount:864000}
+      {id:'i4', no:'INV-004', projectId:'p1', date:'2026-11-15', cumRate:100, amount:864000},
+      {id:'i5', no:'INV-005', projectId:'p5', date:'2026-11-30', cumRate:60, amount:1084752},
+      {id:'i6', no:'INV-006', projectId:'p2', date:'2026-11-30', cumRate:60, amount:6634000},
+      {id:'i7', no:'INV-007', projectId:'p5', date:'2026-12-05', cumRate:100, amount:723168}
     ],
     subs: [
       {id:'s1', name:'有限会社サンプル重機', trade:'重機解体', contact:'000-111-1111'},
@@ -435,11 +473,17 @@ function sample() {
       {id:'o2', no:'PO-002', projectId:'p1', subId:'s2', amount:380000, note:'木くず・がれき運搬'},
       {id:'o3', no:'PO-003', projectId:'p2', subId:'s1', amount:12000000, note:'躯体解体'},
       {id:'o4', no:'PO-004', projectId:'p2', subId:'s3', amount:550000, note:'事前調査・除去'},
-      {id:'o5', no:'PO-005', projectId:'p2', subId:'s2', amount:3600000, note:'コンがら・混合運搬'}
+      {id:'o5', no:'PO-005', projectId:'p2', subId:'s2', amount:3600000, note:'コンがら・混合運搬'},
+      {id:'o6', no:'PO-006', projectId:'p6', subId:'s2', amount:1450000, note:'鉄くず・がれき運搬'},
+      {id:'o7', no:'PO-007', projectId:'p7', subId:'s4', amount:380000, note:'足場・養生'},
+      {id:'o8', no:'PO-008', projectId:'p9', subId:'s1', amount:14500000, note:'躯体解体'},
+      {id:'o9', no:'PO-009', projectId:'p8', subId:'s3', amount:160000, note:'アスベスト事前調査'},
+      {id:'o10', no:'PO-010', projectId:'p5', subId:'s2', amount:310000, note:'木くず・がれき運搬'}
     ],
     payments: [
       {id:'y1', orderId:'o1', date:'2026-11-25', cumRate:100, amount:250000},
       {id:'y2', orderId:'o2', date:'2026-11-25', cumRate:100, amount:380000},
+      {id:'y10', orderId:'o10', date:'2026-12-08', cumRate:100, amount:310000},
       {id:'y3', orderId:'o3', date:'2026-10-25', cumRate:15, amount:1800000},
       {id:'y4', orderId:'o3', date:'2026-11-25', cumRate:40, amount:3000000},
       {id:'y5', orderId:'o4', date:'2026-10-25', cumRate:100, amount:550000},
@@ -451,7 +495,9 @@ function sample() {
       {id:'m2', projectId:'p1', date:'2026-10-28', waste:'がれき類(コンクリートがら)', qty:38, unit:'t', subId:'s2', method:'電子(JWNET)', mfNo:'00000000002', status:'最終処分完了'},
       {id:'m3', projectId:'p2', date:'2026-09-25', waste:'石綿含有産業廃棄物', qty:2, unit:'㎥', subId:'s3', method:'電子(e-reverse)', mfNo:'00000000003', status:'運搬終了'},
       {id:'m4', projectId:'p2', date:'2026-11-10', waste:'がれき類(コンクリートがら)', qty:350, unit:'t', subId:'s2', method:'電子(JWNET)', mfNo:'00000000004', status:'登録済'},
-      {id:'m5', projectId:'p2', date:'2026-11-20', waste:'混合廃棄物', qty:20, unit:'㎥', subId:'s2', method:'電子(JWNET)', mfNo:'', status:'未登録'}
+      {id:'m5', projectId:'p2', date:'2026-11-20', waste:'混合廃棄物', qty:20, unit:'㎥', subId:'s2', method:'電子(JWNET)', mfNo:'', status:'未登録'},
+      {id:'m6', projectId:'p5', date:'2026-11-28', waste:'木くず', qty:22, unit:'㎥', subId:'s2', method:'電子(JWNET)', mfNo:'00000000005', status:'運搬終了'},
+      {id:'m7', projectId:'p6', date:'2026-12-08', waste:'金属くず', qty:45, unit:'t', subId:'s2', method:'電子(JWNET)', mfNo:'', status:'未登録'}
     ]
   };
 }
@@ -470,6 +516,22 @@ function normalize() {
   if (!S.settings.sampleLeave) { S.settings.sampleLeave = true; // 有給休暇・所属長のサンプル(既存データにも一度だけ)
     if (!S.leaves.length) S.leaves = base.leaves.filter(l => S.users.some(u => u.id === l.userId));
     for (const id of ['u6', 'u7']) { const u = S.users.find(x => x.id === id); if (u && u.managerId === undefined && S.users.some(x => x.id === 'u1')) u.managerId = 'u1'; } }
+  if (!S.settings.sample202612c) { S.settings.sample202612c = true; // 機能を試すための追加サンプル(工事8件・請求・発注・有給休暇など)。既存データにも一度だけ、重ならないものだけ追加
+    const has = (k, x) => S[k].some(y => y.id === x.id || (x.no && y.no === x.no && k !== 'payments'));
+    const addS = (k, ids) => base[k].filter(x => ids.includes(x.id) && !has(k, x)).forEach(x => S[k].push(x));
+    if (!S.users.some(u => u.loginId === 'watanabe')) addS('users', ['u11']);
+    const newDeals = ['d11', 'd12', 'd13', 'd14', 'd15', 'd16', 'd17', 'd18'].filter(id => !has('deals', base.deals.find(x => x.id === id)));
+    addS('deals', newDeals); addS('estimates', newDeals.map(id => 'e' + id.slice(1)));
+    const pmap = {d11: 'p5', d12: 'p6', d13: 'p7', d14: 'p8', d15: 'p9', d16: 'p10', d17: 'p11', d18: 'p12'}; addS('projects', newDeals.map(id => pmap[id]));
+    const okP = id => S.projects.some(p => p.id === id);
+    base.invoices.filter(x => ['i5', 'i6', 'i7'].includes(x.id) && okP(x.projectId) && !has('invoices', x)).forEach(x => S.invoices.push(x));
+    base.orders.filter(x => ['o6', 'o7', 'o8', 'o9', 'o10'].includes(x.id) && okP(x.projectId) && !has('orders', x)).forEach(x => S.orders.push(x));
+    base.payments.filter(x => x.id === 'y10' && S.orders.some(o => o.id === x.orderId) && !has('payments', x)).forEach(x => S.payments.push(x));
+    base.manifests.filter(x => ['m6', 'm7'].includes(x.id) && okP(x.projectId) && !has('manifests', x)).forEach(x => S.manifests.push(x));
+    base.leaves.filter(x => ['lv4', 'lv5', 'lv6', 'lv7', 'lv8'].includes(x.id) && S.users.some(u => u.id === x.userId) && !has('leaves', x)).forEach(x => S.leaves.push(x));
+    for (const [k, v] of Object.entries(base.seq)) S.seq[k] = Math.max(S.seq[k] || 0, v);
+    if (!S.calendar.work['2026-12-27'] && !S.calendar.off['2026-12-27']) S.calendar.work['2026-12-27'] = base.calendar.work['2026-12-27'];
+  }
   // 2026-12 追加サンプル(工程会議のドラッグ用・施工担当未定の工事2件)。以前のデモデータを使っている場合に一度だけ追加する
   if (!S.settings.sample202612) {
     S.settings.sample202612 = true;
@@ -495,7 +557,7 @@ const SCHED_FIELDS = ['crewType', 'crewName', 'actualStart', 'actualEnd', 'meeti
 const LOG_CFG = {
   deals: {name: '案件', ref: d => d.no || `(未採番)${d.customer}`, fields: {no: '工事No', customer: '顧客名', title: '工事名', address: '現場所在地', structure: '構造', area: '延床面積', team: '担当部隊', owner: '営業担当', source: '流入経路', start: '着工予定日', end: '完工予定日', prob: '受注確度', status: '状態', note: 'メモ'}},
   estimates: {name: '見積', ref: e => e.no, fields: {no: '見積No', status: '状態', issued: '見積日', branch: '発行支店', validDays: '有効期限(日)', expenseRate: '諸経費率', items: '明細(税抜合計)', trashed: 'ごみ箱'}, fmt: {items: (v, o) => yen(estCalc(o).net), trashed: v => v ? 'ごみ箱' : '通常', branch: v => branchOf(v).name}},
-  projects: {name: '工事', ref: p => p.no, fields: {contract: '契約金額', start: '着工予定日(見積時)', end: '完工予定日(見積時)', ec: '電子契約', crewType: '施工担当区分', crewName: '施工担当', actualStart: '確定着工日', actualEnd: '確定完工日', meetingDate: '工程会議日', scheduleNote: '工程メモ'}, fmt: {contract: v => yen(v)}},
+  projects: {name: '工事', ref: p => p.no, fields: {contract: '契約金額', placed: 'チャート仮置き', start: '着工予定日(見積時)', end: '完工予定日(見積時)', ec: '電子契約', crewType: '施工担当区分', crewName: '施工担当', actualStart: '確定着工日', actualEnd: '確定完工日', meetingDate: '工程会議日', scheduleNote: '工程メモ'}, fmt: {contract: v => yen(v), placed: v => v ? '仮置き' : 'なし'}},
   invoices: {name: '出来高請求', ref: i => `${projOf(i.projectId).no || ''} ${i.no}`, fields: {date: '請求日', cumRate: '累計出来高(%)', amount: '請求額(税抜)'}, fmt: {amount: v => yen(v)}},
   orders: {name: '協力業者発注', ref: o => `${projOf(o.projectId).no || ''} ${o.no}`, fields: {subId: '協力業者', amount: '発注額', note: '内容'}, fmt: {amount: v => yen(v), subId: v => subOf(v).name}},
   payments: {name: '出来高支払', ref: y => { const o = S.orders.find(x => x.id === y.orderId) || {}; return `${projOf(o.projectId).no || ''} ${o.no || ''}`; }, fields: {date: '支払日', cumRate: '累計出来高(%)', amount: '支払額(税抜)'}, fmt: {amount: v => yen(v)}},
@@ -672,7 +734,7 @@ const projOptions = () => S.projects.map(p => [p.id, `${p.no} ${dealOf(p.dealId)
 let loginTab = 'login';
 function renderLogin() {
   $('.app').style.display = 'none'; $('#login').classList.add('open');
-  const demo = ['admin', 'suzuki', 'kobayashi', 'sasaki', 'mori'].map(id => S.users.find(u => u.loginId === id)).filter(Boolean);
+  const demo = ['admin', 'suzuki', 'kobayashi', 'kato', 'sasaki', 'mori'].map(id => S.users.find(u => u.loginId === id)).filter(Boolean);
   $('#login').innerHTML = `<div class="loginbox"><h1>解体工事 販売管理システム</h1><div class="muted">ポートフォリオ用デモ(データはすべて架空)</div>
   <div class="tabs"><a class="${loginTab === 'login' ? 'on' : ''}" onclick="loginTab='login';renderLogin()">ログイン</a><a class="${loginTab === 'reg' ? 'on' : ''}" onclick="loginTab='reg';renderLogin()">新規アカウント登録</a></div>
   ${loginTab === 'login' ? `
@@ -723,19 +785,22 @@ function vGantt(where) {
   const idx = s => Math.round((new Date(s + 'T00:00:00') - new Date(W.from + 'T00:00:00')) / 864e5);
   const inWin = sp => sp.s && sp.s <= W.to && sp.e >= W.from;
   // 表示対象:表示期間にかかる工事のうち、その期間に未完工だったもの(期間中に完工したものを含む)。完工日が表示期間より前の工事は出さない。表示月を切り替えると対象も切り替わる
-  const inScope = p => !!p.actualStart && (!projDone(p) || p.actualEnd >= W.from); // 着工日が確定している工事だけをチャートに載せる(未確定はカード)
+  const inScope = p => (!!p.actualStart || !!p.placed) && (!projDone(p) || p.actualEnd >= W.from); // 着工日が確定した工事+カードから仮置きした工事をチャートに載せる(未確定はカード)
   const item = p => { const sp = projSpan(p); return {p, ...sp}; };
-  const bar = (it, top) => { const p = it.p, d = dealOf(p.dealId), a = Math.max(0, idx(it.s)), b = Math.min(n - 1, idx(it.e));
-    const cls = ' drag' + (it.fixed ? '' : ' plan') + (it.s < W.from ? ' cl' : '') + (it.e > W.to ? ' cr' : '');
-    const label = ganttMode === 'project' ? `${p.crewName || '施工担当 未定'}` : `${p.no} ${d.title}`;
-    const tip = `${p.no} ${d.title}\n施工担当:${p.crewType ? p.crewType + ' ' : ''}${p.crewName || '未定'}\n${it.fixed ? '確定' : '予定'}:${it.s} 〜 ${it.e}${p.actualStart && !p.actualEnd ? '(完工日は予定)' : ''}\n状況:${projStage(p)}`;
+  const bar = (it, top, clash) => { const p = it.p, d = dealOf(p.dealId), a = Math.max(0, idx(it.s)), b = Math.min(n - 1, idx(it.e));
+    const cls = ' drag' + (it.fixed ? '' : ' plan') + (it.fixed && !p.actualEnd && it.e <= W.to ? ' endplan' : '') + (clash ? ' clash' : '') + (it.s < W.from ? ' cl' : '') + (it.e > W.to ? ' cr' : '');
+    const label = (it.fixed ? '' : '仮 ') + (ganttMode === 'project' ? `${p.crewName || '施工担当 未定'}` : `${p.no} ${d.title}`);
+    const tip = `${p.no} ${d.title}\n施工担当:${p.crewType ? p.crewType + ' ' : ''}${p.crewName || '未定'}\n着工:${it.s}${it.fixed ? '(確定)' : '(仮置き・未確定)'} 〜 完工:${it.e}${p.actualEnd ? '(確定)' : '(予定)'}\n状況:${projStage(p)}${clash ? '\n⚠ 同じ担当の工事と工期が重なっています' : ''}${it.fixed ? '\n確定した日付はスライドでは動かせません(クリック→工程会議で更新)' : ''}`;
     return `<div class="gbar${cls}" style="left:${a * cw + 1}px;width:${(b - a + 1) * cw - 2}px;top:${top}px;background-color:${GANTT_COLOR[p.crewType || '']}" title="${esc(tip)}" data-pid="${p.id}" onclick="ganttClick('${p.dealId}')">${esc(label)}${it.e <= W.to ? '<span class="gh-r" title="ドラッグで完工日を変更"></span>' : ''}</div>`; };
   const bg = W.days.map((d, i) => { const we = isOff(ymd(d)), ms = i > 0 && d.getDate() === 1; return we || ms ? `<div class="gcell${we ? ' we' : ''}${ms ? ' ms' : ''}" style="left:${i * cw}px;width:${cw}px"></div>` : ''; }).join('')
     + (td >= W.from && td <= W.to ? `<div class="today" style="left:${idx(td) * cw + cw / 2 - 1}px"></div>` : '');
   const leaveMarks = key => { const c = crewParse(key || ''); if (c.type !== '自社職長' || !c.name) return '';
     return S.leaves.filter(l => l.status === '承認' && l.userName === c.name && l.to >= W.from && l.from <= W.to).flatMap(l => { const out = []; for (let x = l.from; x <= l.to; x = addDays(x, 1)) if (x >= W.from && x <= W.to && !isOff(x)) out.push(`<div class="gleave" style="left:${idx(x) * cw}px;width:${cw}px" title="${esc(c.name)} 有給休暇(${esc(l.kind)})">休</div>`); return out; }).join(''); };
   const row = (labelHtml, lanes, emptyMsg, dropKey) => { const h = Math.max(42, lanes.length * 24 + 10), top0 = Math.round((h - Math.max(1, lanes.length) * 24) / 2) + 2;
-    return `<div class="gl" style="height:${h}px">${labelHtml}</div><div class="gr" ${dropKey !== undefined ? `data-crew="${esc(dropKey)}"` : ''} style="height:${h}px;width:${n * cw}px">${bg}${leaveMarks(dropKey)}${lanes.length ? lanes.map((l, k) => l.map(it => bar(it, top0 + k * 24)).join('')).join('') : `<div class="gempty">${emptyMsg}</div>`}</div>`; };
+    // 同じ担当の行で工期が重なっている工事(未定の行・工事別は対象外)
+    const all = lanes.flat(), clash = new Set(dropKey ? all.filter(x => all.some(y => y !== x && y.s <= x.e && y.e >= x.s)).map(x => x.p.id) : []);
+    if (clash.size) labelHtml += '<span class="sub" style="color:var(--ng);font-weight:700">⚠ 工期の重複あり</span>';
+    return `<div class="gl" style="height:${h}px">${labelHtml}</div><div class="gr" ${dropKey !== undefined ? `data-crew="${esc(dropKey)}"` : ''} style="height:${h}px;width:${n * cw}px">${bg}${leaveMarks(dropKey)}${lanes.length ? lanes.map((l, k) => l.map(it => bar(it, top0 + k * 24, clash.has(it.p.id))).join('')).join('') : `<div class="gempty">${emptyMsg}</div>`}</div>`; };
   // 見出し(月・日)
   const months = []; W.days.forEach((d, i) => { const k = d.getFullYear() + '/' + (d.getMonth() + 1); if (!months.length || months[months.length - 1].k !== k) months.push({k, i, c: 0, m: d.getMonth() + 1, y: d.getFullYear()}); months[months.length - 1].c++; });
   const head = `<div class="gl" style="grid-row:span 2;background:#f6f7f4"><b>${ganttMode === 'crew' ? '自社職人(職長)' : ganttMode === 'all' ? '施工担当(全数)' : '工事'}</b></div>`
@@ -768,16 +833,16 @@ function vGantt(where) {
   return `<div class="gantt-head"><h3>${where === 'schedule' ? '工程ガントチャート(ドラッグで担当・着工日・完工日を変更)' : '工程ガントチャート'}</h3><div class="toolbar" style="margin:0">
     <div class="seg">${seg('crew', ganttMode, '自社職人別', 'ganttMode')}${seg('project', ganttMode, '工事別', 'ganttMode')}${seg('all', ganttMode, '全数', 'ganttMode')}</div>
     <div class="seg">${seg('prev', ganttRange, '先月', 'ganttRange')}${seg('cur', ganttRange, '当月', 'ganttRange')}${seg('next', ganttRange, '次月', 'ganttRange')}${seg('both', ganttRange, '当月+次月', 'ganttRange')}</div></div></div>
-  <div class="legend"><span><i style="background:var(--accent2)"></i>自社職長</span><span><i style="background:#d9895e"></i>協力業者</span><span><i style="background:#8a928d"></i>施工担当 未定</span><span>着工日が未確定の工事は下のカード</span><span><i style="background:#e9e5df"></i>会社の休日(設定>会社カレンダー)</span><span><i style="background:#c9a227"></i>有給(承認済)</span><span><i style="background:var(--accent);width:2px"></i>今日</span></div>
+  <div class="legend"><span><i style="background:var(--accent2)"></i>自社職長</span><span><i style="background:#d9895e"></i>協力業者</span><span><i style="background:#8a928d"></i>施工担当 未定</span><span>「仮」斜線 = 仮置き(着工日未確定)</span><span>右端の斜線 = 完工日は予定</span><span style="color:var(--ng)">赤枠 = 工期の重複</span><span>着工日が未決定の工事は下のカード</span><span><i style="background:#e9e5df"></i>会社の休日(設定>会社カレンダー)</span><span><i style="background:#c9a227"></i>有給(承認済)</span><span><i style="background:var(--accent);width:2px"></i>今日</span></div>
   <div class="gantt-wrap"><div class="gantt" data-cw="${cw}" data-from="${W.from}" data-n="${n}" style="grid-template-columns:${LW}px ${n * cw}px">${head}${body}</div></div>
   ${ganttCards()}
-  <p class="muted">※ガントチャートには着工日が確定している工事だけを表示します(施工担当が未定でも着工日が確定していれば表示)。着工日が未確定の工事はチャート下のカードに並びます。表示期間(${W.from.slice(0, 4)}年${+W.from.slice(5, 7)}月${W.from.slice(0, 7) === W.to.slice(0, 7) ? '' : `〜${+W.to.slice(5, 7)}月`})にかかる工事のうち、その期間に施工中・着工前だった工事と、その期間中に完工した工事を表示します。表示期間より前に完工した工事は表示しません(表示月を切り替えると対象も切り替わります)。工期は会社カレンダーの休日を除いた稼働日数で計算します。工程会議で確定した着工日・完工日を優先し、未確定の場合は見積時の予定日で表示します。バーをクリックすると案件照会を開きます。${ganttMode === 'crew' ? '自社職人別は施工担当が「自社職長」の工事を職長ごとに表示します(協力業者の工事は全数・工事別で確認できます)。' : ganttMode === 'all' ? '全数は自社職長・協力業者・未定のすべての工事を担当ごとに表示します。' : ''}<br><b>バーを${ganttMode !== 'project' ? `上下(別の${ganttMode === 'all' ? '職長・協力業者' : '職長'}・「施工担当 未定」の行)へドラッグすると施工担当を、` : ''}左右へドラッグすると着工日(稼働日数はそのまま)を、バーの右端のつまみをドラッグすると完工日を変更できます</b>(スマートフォンはバーを長押ししてから動かします)。日付を動かしたときは、保存前に「予定日」か「確定日」かを選びます。変更は変更履歴に記録されます。</p>`;
+  <p class="muted">※ガントチャートには、着工日が確定した工事と、カードから仮置きした工事(「仮」・斜線)を表示します。着工日も仮置きも未決定の工事はチャート下のカードに並びます。<b>確定した着工日・完工日はバーのスライドでは動かせません</b>(バーをクリック →「工程会議で更新」で変更)。完工日が予定のままのバー(右端が斜線)は、右端のつまみで完工日を調整できます。同じ担当で工期が重なると赤枠で表示します。表示期間(${W.from.slice(0, 4)}年${+W.from.slice(5, 7)}月${W.from.slice(0, 7) === W.to.slice(0, 7) ? '' : `〜${+W.to.slice(5, 7)}月`})にかかる工事のうち、その期間に施工中・着工前だった工事と、その期間中に完工した工事を表示します。表示期間より前に完工した工事は表示しません(表示月を切り替えると対象も切り替わります)。工期は会社カレンダーの休日を除いた稼働日数で計算します。工程会議で確定した着工日・完工日を優先し、未確定の場合は見積時の予定日で表示します。バーをクリックすると案件照会を開きます。${ganttMode === 'crew' ? '自社職人別は施工担当が「自社職長」の工事を職長ごとに表示します(協力業者の工事は全数・工事別で確認できます)。' : ganttMode === 'all' ? '全数は自社職長・協力業者・未定のすべての工事を担当ごとに表示します。' : ''}<br><b>バーを${ganttMode !== 'project' ? `上下(別の${ganttMode === 'all' ? '職長・協力業者' : '職長'}・「施工担当 未定」の行)へドラッグすると施工担当を、` : ''}左右へドラッグすると着工日(稼働日数はそのまま)を、バーの右端のつまみをドラッグすると完工日を変更できます</b>(スマートフォンはバーを長押ししてから動かします)。日付を動かしたときは、保存前に「予定日」か「確定日」かを選びます。変更は変更履歴に記録されます。</p>`;
 }
 /* ガントチャート:バーをドラッグして施工担当(職長)を変更。マウスは押して動かす、タッチは長押し(0.35秒)で開始 */
 let ganttDrag = null, ganttJustDragged = false;
 function ganttClick(dealId) { if (ganttJustDragged) return; openDetail(dealId); }
 function ganttCards() {
-  const list = S.projects.filter(p => !p.actualStart && !projDone(p)).sort((a, b) => (a.start || '9999').localeCompare(b.start || '9999'));
+  const list = S.projects.filter(p => !p.actualStart && !p.placed && !projDone(p)).sort((a, b) => (a.start || '9999').localeCompare(b.start || '9999'));
   const td = today();
   const card = p => { const d = dealOf(p.dealId), dur = p.start && p.end ? projWd(p) : 0, left = p.start ? dayDiff(p.start, td) : null;
     return `<div class="gcard" data-pid="${p.id}" style="border-left-color:${GANTT_COLOR[p.crewType || '']}" onclick="ganttClick('${p.dealId}')" title="ガントチャートの行へドラッグすると着工日を確定できます">
@@ -787,7 +852,7 @@ function ganttCards() {
       <div class="gc-row"><span>着工予定</span><b>${p.start ? esc(p.start.slice(5).replace('-', '/')) : '—'}${p.end ? ' 〜 ' + esc(p.end.slice(5).replace('-', '/')) : ''}</b>${dur ? `<span class="muted">(稼働${dur}日)</span>` : ''}</div>
       <div class="gc-row"><span>施工担当</span>${p.crewName ? `${badge(p.crewType)} ${esc(p.crewName)}` : badge('未定')}</div>
       <div class="gc-grip">⠿ ドラッグ</div></div>`; };
-  return `<div class="gcards-head"><h4>着工日 未確定の工事(${list.length}件)</h4><span class="muted">カードをチャートの行へドラッグすると、その行の担当・落とした日付を着工日として、工程の保存画面が開きます(スマートフォンは長押ししてから動かします)。</span></div>
+  return `<div class="gcards-head"><h4>着工日 未確定の工事(${list.length}件)</h4><span class="muted">カードをチャートの行へドラッグすると、その行の担当・落とした日付で保存画面が開きます。「着工予定日」で仮置き(工期が重なってもOK)→ スライドで調整 →「着工確定日」で確定、の順に進めます。仮置きのバーはここへドラッグするとカードに戻せます(スマートフォンは長押ししてから動かします)。</span></div>
   <div class="gcards">${list.map(card).join('') || '<div class="muted" style="padding:8px">着工日が未確定の工事はありません</div>'}</div>`;
 }
 function ganttRowAt(x, y) { const el = document.elementFromPoint(x, y); const r = el && el.closest('.gr[data-crew]'); return r || null; }
@@ -835,8 +900,12 @@ function ganttMoveGhost(x, y) {
   const md = v => v ? +v.slice(5, 7) + '/' + +v.slice(8, 10) : '';
   if (g.end) { // 完工日:着工日より前にはできない。バーの長さもその場で伸び縮みさせる
     g.dx = Math.max(g.dx, -dayDiff(sp.e, sp.s)); g.bar.style.width = Math.max(g.cw - 2, g.w0 + g.dx * g.cw) + 'px';
-    g.ghost.textContent = `${p.no} 完工 ${md(sp.e)} → ${md(addDays(sp.e, g.dx))}${g.dx ? `(${g.dx > 0 ? '+' : ''}${g.dx}日)` : ''}`; return;
+    g.ghost.textContent = p.actualEnd ? `🔒 ${p.no} 完工日は確定済みのため、スライドでは動かせません` : `${p.no} 完工 ${md(sp.e)} → ${md(addDays(sp.e, g.dx))}${g.dx ? `(${g.dx > 0 ? '+' : ''}${g.dx}日)` : ''}`; return;
   }
+  const el2 = document.elementFromPoint(x, y), tray = !!(el2 && el2.closest('.gcards, .gcards-head')) && !!p.placed && !p.actualStart;
+  if (tray !== !!g.tray) { g.tray = tray; const t = $('.gcards'); if (t) t.classList.toggle('tray-on', tray); }
+  if (tray) { g.ghost.textContent = `${p.no} 仮置きを解除してカードに戻す`; return; }
+  if (p.actualStart && g.dx) { g.ghost.textContent = `🔒 ${p.no} 着工日は確定済みのため、スライドでは動かせません`; return; }
   g.ghost.textContent = `${p.no} 着工 ${md(addDays(sp.s, g.dx))}〜完工 ${md(addDays(sp.e, g.dx))}${g.dx ? `(${g.dx > 0 ? '+' : ''}${g.dx}日)` : ''}${to !== undefined && to !== g.srcCrew ? ' → ' + crewLabel(to) : ''}`;
 }
 function ganttMove(e) {
@@ -852,8 +921,11 @@ function ganttEnd(e) {
   if (g.end) { g.bar.style.width = g.w0 + 'px'; }
   ganttJustDragged = true; setTimeout(() => { ganttJustDragged = false; }, 50);
   if (e.type === 'pointercancel') return;
-  if (g.end) { ganttChangeEnd(g.pid, g.dx); return; }
+  { const t = $('.gcards'); if (t) t.classList.remove('tray-on'); }
+  if (g.end) { if (g.dx && projOf(g.pid).actualEnd) { ganttLocked(g.pid, '完工日'); return; } ganttChangeEnd(g.pid, g.dx); return; }
   if (g.card) { if (!g.row || !g.day) return; const k = g.row.dataset.crew; ganttChange(g.pid, k, 0, {start: g.day, fromCard: true}); return; }
+  if (g.tray) { ganttUnplace(g.pid); return; }
+  if (g.dx && projOf(g.pid).actualStart) { ganttLocked(g.pid, '着工日'); return; } // 確定した日付はスライド不可
   const to = g.row ? g.row.dataset.crew : g.srcCrew; // 行の外で離したときは担当はそのまま
   ganttChange(g.pid, to === g.srcCrew ? undefined : to, g.dx);
 }
@@ -870,30 +942,43 @@ function ganttChange(pid, key, dx, opt) { // key: undefined=担当は変えな�
   const to = crewParse(crewChg ? key : curKey), cur = crewLabel(curKey), name = crewChg ? crewLabel(key) : undefined, who = to.name;
   const clash = who ? S.projects.filter(x => x.id !== p.id && x.crewType === to.type && x.crewName === who && !projDone(x)).filter(x => { const o = projSpan(x); return o.s && o.s <= ne && o.e >= ns; }) : [];
   const planWd = p.start && p.end ? projWd(p) : wd, nsOff = offInfo(ns);
-  const html = `<p style="margin-top:0"><b>${esc(p.no)} ${esc(d.title)}</b> ${opt.fromCard ? 'をガントチャートに載せます。着工日を確定すると、チャートにバーとして表示されます。' : 'の工程を変更します。'}</p>
+  const html = `<p style="margin-top:0"><b>${esc(p.no)} ${esc(d.title)}</b> ${opt.fromCard ? 'をガントチャートに載せます。「着工予定日」は仮置き(斜線)、「着工確定日」は確定バーになります。' : 'の工程を変更します。'}</p>
     ${crewChg ? `<div class="preview" style="font-size:15px">施工担当:${esc(cur)} → <b>${esc(key ? name : '未定(担当を外す)')}</b></div>` : ''}
     ${dateChg ? `<div class="preview" style="font-size:15px;margin-top:8px">着工日:${esc(sp.s || '未定')}${p.actualStart ? '(確定)' : '(予定)'} → <b>${esc(ns)}</b>${sp.s ? `(${dx > 0 ? '+' : dx < 0 ? '' : '±'}${dx}日)` : ''}<br>完工日:${esc(sp.e || '未定')} → <b>${esc(ne)}</b>(稼働 ${wd}日はそのまま。会社の休日を除いて計算)</div>
       ${nsOff.off ? `<p class="warnbar" style="margin-top:8px">着工日 ${esc(ns)} は会社の休日(${esc(nsOff.name)})です。</p>` : ''}
       <p style="margin:14px 0 6px"><b>この着工日をどちらとして保存しますか? *</b></p>
       <div class="kind-pick">
-        <button type="button" data-kind="plan" onclick="ganttPickKind(this)"><b>着工予定日</b><span>見積時の予定日(着工予定日・完工予定日)を変更します。工程会議でまだ確定していない段階の調整に。</span></button>
+        <button type="button" data-kind="plan" onclick="ganttPickKind(this)"><b>着工予定日(仮置き)</b><span>見積時の予定日(着工予定日・完工予定日)を変更し、チャートに仮置きします。工程会議でまだ確定していない段階の調整に。</span></button>
         <button type="button" data-kind="fix" onclick="ganttPickKind(this)"><b>着工確定日</b><span>工程会議で確定した着工日として登録します。${p.actualEnd ? '確定完工日も同じ日数だけずらします。' : '完工日は未確定のまま(見積時の稼働日数から、会社の休日を除いて完工見込みを表示します)。完工日は後からバー右端のつまみで確定できます。'}会議日は本日になります。</span></button>
       </div>
-      ${opt.fromCard ? '<p class="muted" style="margin:6px 0 0">※「着工予定日」を選ぶと予定日だけが変わり、工事はカードのまま残ります。</p>' : ''}
+      ${!p.actualStart ? '<p class="muted" style="margin:6px 0 0">※「着工予定日」を選ぶと、斜線の<b>仮置きバー</b>としてチャートに載ります(工期が重なっても置けます)。スライドで調整してから「着工確定日」で確定してください。確定した着工日はスライドでは動かせません。</p>' : ''}
       ${p.actualStart ? '<p class="muted" style="margin:6px 0 0">※この工事は着工日が確定済みです。「着工予定日」を選ぶと予定日だけが変わり、チャートは確定日のまま表示されます。</p>' : ''}` : ''}
     ${clash.length ? `<p class="warnbar" style="margin-top:12px">${esc(who)}${to.type === '協力業者' ? '' : ' さん'}は同じ期間に別の工事を担当しています:<br>${clash.map(x => `${esc(x.no)} ${esc(dealOf(x.dealId).title)}(${esc(projSpan(x).s)} 〜 ${esc(projSpan(x).e)})`).join('<br>')}</p>` : ''}
     <label class="fld" style="margin-top:12px"><span>変更理由・メモ(任意。工程メモに追記されます)</span><input id="ga-note" autocomplete="off" placeholder="例:前の現場が延びたため着工を3日後ろへ"></label>`;
-  openModal(opt.fromCard ? '着工日の確定(チャートへ追加)' : dateChg ? '工程の変更(着工日)' : '施工担当の変更', html, () => {
+  openModal(opt.fromCard ? 'チャートへ追加' : dateChg ? '工程の変更(着工日)' : '施工担当の変更', html, () => {
     let kind = '';
     if (dateChg) { const on = $('#modal-body .kind-pick button.on'); if (!on) { $('#modal-err').textContent = '「着工予定日」か「着工確定日」かを選んでください'; return false; } kind = on.dataset.kind; }
     const note = $('#ga-note').value.trim(), msgs = [];
     if (crewChg) { Object.assign(p, {crewType: to.type, crewName: to.name}); msgs.push(`担当 ${cur}→${name}`); }
-    if (kind === 'plan') { p.start = p.actualStart ? addDays(p.start || sp.s, dx) : ns; p.end = endFromStart(p.start, planWd); msgs.push(`着工予定日 ${p.start}`); }
-    if (kind === 'fix') { p.actualStart = ns; if (p.actualEnd) { p.actualEnd = ne; msgs.push(`着工確定日 ${ns}・完工確定日 ${ne}`); } else msgs.push(`着工確定日 ${ns}(完工見込み ${ne})`); p.meetingDate = today(); }
+    if (kind === 'plan') { p.start = p.actualStart ? addDays(p.start || sp.s, dx) : ns; p.end = endFromStart(p.start, planWd); if (!p.actualStart) p.placed = true; msgs.push(`着工予定日 ${p.start}${!p.actualStart ? '(仮置き)' : ''}`); }
+    if (kind === 'fix') { p.actualStart = ns; p.placed = false; if (p.actualEnd) { p.actualEnd = ne; msgs.push(`着工確定日 ${ns}・完工確定日 ${ne}`); } else msgs.push(`着工確定日 ${ns}(完工見込み ${ne})`); p.meetingDate = today(); }
     if (note) p.scheduleNote = (p.scheduleNote ? p.scheduleNote + '\n' : '') + `${today()} ${msgs.join('、')}:${note}`;
     toast(`${p.no}:${msgs.join('、')} に変更しました`);
   }, '変更する');
   if (dateChg) $('#modal-save').disabled = true; // 予定/確定を選ぶまで保存できない
+}
+function ganttLocked(pid, what) { // 確定した日付をスライドしようとしたとき
+  const p = projOf(pid), d = dealOf(p.dealId);
+  openModal('日程を変更できません', `<div class="lockmsg"><div class="lockicon">!</div><div><b>日程が確定状態のため、詳細を表示して工程会議メニューで変更してください</b>
+    <p class="muted" style="margin:8px 0 0">${esc(p.no)} ${esc(d.title)}<br>確定着工日 ${esc(p.actualStart || '未確定')} / 確定完工日 ${esc(p.actualEnd || '未確定(予定 ' + projSpan(p).e + ')')}</p>
+    <p class="muted" style="margin:6px 0 0">${what === '着工日' && !p.actualEnd ? '完工日はまだ予定のため、バー右端のつまみで調整できます。' : ''}</p>
+    <button type="button" class="small" style="margin-top:6px" onclick="closeModal();openDetail('${p.dealId}')">詳細を表示</button></div></div>`,
+    () => { setTimeout(() => act.schEdit(p.id), 0); }, '工程会議メニューを開く');
+}
+function ganttUnplace(pid) {
+  const p = projOf(pid);
+  openModal('仮置きの解除', `<p style="margin-top:0"><b>${esc(p.no)} ${esc(dealOf(p.dealId).title)}</b> の仮置きを解除して、カードに戻しますか?<br><span class="muted">着工予定日・施工担当はそのまま残ります。</span></p>`,
+    () => { p.placed = false; toast(`${p.no} をカードに戻しました`); }, 'カードに戻す');
 }
 function ganttChangeEnd(pid, dx) { // バー右端のドラッグ:完工日だけを変更(工期が伸び縮みする)
   if (!dx) return;
