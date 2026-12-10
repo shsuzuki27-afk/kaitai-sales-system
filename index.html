@@ -107,6 +107,15 @@ tr.sel td{background:#fdf3ec}
 .kind-pick button.on{border-color:var(--accent);background:#fdf3ec}
 .kind-pick button:disabled{opacity:.55;cursor:not-allowed;background:#f6f7f4}.kind-pick button.on b{color:var(--accent)}
 @media (max-width:760px){.kind-pick{grid-template-columns:1fr}}
+.dash-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px 20px;flex-wrap:wrap}.dash-head h2{margin-bottom:2px}.dash-head .lead{margin-top:0}
+.dash-tools{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.tg-group{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}.tg-cap{font-size:11px;color:var(--muted);margin-right:2px}
+.tg{border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:5px 13px;font-size:13px;margin:0;cursor:pointer;line-height:1.3}
+.tg:hover{border-color:var(--accent2)}.tg.on{background:var(--accent2);border-color:var(--accent2);color:#fff;font-weight:700}
+.tg-group.people{margin:4px 0 4px;padding:8px 12px;background:#fff;border:1px solid var(--line);border-radius:10px;width:100%;box-sizing:border-box}
+.tg-group.people .tg.on{background:var(--accent);border-color:var(--accent)}
+.dash-head .lead{margin-bottom:4px}
+.sel-cards .card{border-color:var(--accent)}.sel-cards .card .label::after{content:attr(data-who)}
 .chart-sel{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:18px 0 8px;font-size:13px}
 .chart-sel.on>span:first-child{background:#fdf3ec;border:1px solid var(--accent);color:var(--accent);padding:3px 10px;border-radius:999px}
 .sel-panel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
@@ -1056,6 +1065,19 @@ function drillRange() {
 }
 function drillToggle(k) { drillOpen = drillOpen === k ? '' : k; render(); }
 // ドリルダウンで選んだ担当者(なければ全体)。グラフはこの人の数字に切り替わる
+function drillPeople() { // 今のモードで選べる担当者(営業担当/職長)
+  if (drillMode === 'sales') return [...new Set([...usersByRole('営業スタッフ'), ...S.deals.map(d => d.owner).filter(Boolean)])];
+  return [...new Set([...usersByRole('職長'), ...S.projects.filter(p => p.crewType === '自社職長' && p.crewName).map(p => p.crewName)])];
+}
+function dashTools() { // ダッシュボードのタイトル横:表示単位・期間・担当者のトグル
+  const tg = (on, label, js, title) => `<button type="button" class="tg${on ? ' on' : ''}" aria-pressed="${on}" onclick="${js}" ${title ? `title="${esc(title)}"` : ''}>${label}</button>`;
+  const pre = drillMode === 'sales' ? 's:' : 'f:';
+  return `<div class="dash-tools">
+    <div class="tg-group" role="group" aria-label="集計の単位"><span class="tg-cap">集計</span>${tg(drillMode === 'sales', '営業担当別', "drillMode='sales';drillOpen='';render()")}${tg(drillMode === 'foreman', '職長別', "drillMode='foreman';drillOpen='';render()")}</div>
+    <div class="tg-group" role="group" aria-label="期間"><span class="tg-cap">期間</span>${tg(drillPeriod === 'month', '今月', "drillPeriod='month';render()")}${tg(drillPeriod === 'year', '今年', "drillPeriod='year';render()")}${tg(drillPeriod === 'all', '全期間', "drillPeriod='all';render()")}</div>
+  </div>
+  <div class="tg-group people" role="group" aria-label="担当者"><span class="tg-cap">${drillMode === 'sales' ? '営業担当' : '職長'}</span>${tg(!drillOpen, '全体', "drillOpen='';render()")}${drillPeople().map(n => tg(drillOpen === pre + n, esc(n), `drillToggle('${esc(pre + n)}')`, 'もう一度押すと全体に戻ります')).join('')}</div>`;
+}
 function drillSel() { if (!drillOpen) return null; const i = drillOpen.indexOf(':'); return {mode: drillOpen.slice(0, i) === 's' ? 'sales' : 'foreman', name: drillOpen.slice(i + 1)}; }
 const selDeal = (sel, d) => !sel || (sel.mode === 'sales' ? (d.owner || '') === sel.name : S.projects.some(p => p.dealId === d.id && p.crewType === '自社職長' && p.crewName === sel.name));
 const selProj = (sel, p) => !sel || (sel.mode === 'sales' ? (dealOf(p.dealId).owner || '') === sel.name : p.crewType === '自社職長' && p.crewName === sel.name);
@@ -1109,10 +1131,7 @@ function vDrill() {
     cmp = {a: '契約金額', b: '出来高(累計)', rows: list.map(r => ({k: 'f:' + r.nm, name: r.nm, a: r.contract, b: r.prog}))};
     note = `※施工担当が「自社職長」の工事が対象です。期間を選ぶと、工期(確定日優先・未確定は予定日)が期間に1日でもかかる工事を集計します。延べ稼働日数=期間内の工期のうち会社の休日を除いた日数の合計、出来高(累計)=契約金額×累計出来高率。`;
   }
-  const seg = (v, cur, l, fn) => `<button class="${v === cur ? 'on' : ''}" onclick="${fn}='${v}';drillOpen='';render()">${l}</button>`;
-  return `<div class="drill-tabs"><h3>実績ドリルダウン(${R.label})</h3><div class="toolbar" style="margin:0">
-    <div class="seg">${seg('sales', drillMode, '営業担当別', 'drillMode')}${seg('foreman', drillMode, '職長別', 'drillMode')}</div>
-    <div class="seg">${seg('month', drillPeriod, '今月', 'drillPeriod')}${seg('year', drillPeriod, '今年', 'drillPeriod')}${seg('all', drillPeriod, '全期間', 'drillPeriod')}</div></div></div>
+  return `<div class="drill-tabs"><h3>実績ドリルダウン(${drillMode === 'sales' ? '営業担当別' : '職長別'}・${R.label})</h3><span class="muted">集計・期間・担当者はページ上部で切り替えます</span></div>
   ${(() => { const mx = Math.max(1, ...cmp.rows.flatMap(r => [r.a, r.b])), selK = drillOpen;
     return `<div class="panel cmp-chart"><div class="cmp-head"><b>${drillMode === 'sales' ? '営業担当別' : '職長別'}の比較(${R.label})</b><div class="legend" style="margin:0"><span><i style="background:var(--accent2)"></i>${cmp.a}</span><span><i style="background:${drillMode === 'sales' ? '#d9895e' : '#8fb3a5'}"></i>${cmp.b}</span></div></div>
     ${cmp.rows.map(r => `<div class="cmp-row${selK === r.k ? ' on' : selK ? ' dim' : ''}" onclick="drillToggle('${esc(r.k)}')" title="クリックでこの人に切り替え"><span class="cmp-name">${esc(r.name)}</span><div class="cmp-bars"><div class="bar-track"><div class="bar" style="width:${r.a / mx * 100}%;background:var(--accent2)"></div></div><div class="bar-track thin"><div class="bar" style="width:${r.b / mx * 100}%;background:${drillMode === 'sales' ? '#d9895e' : '#8fb3a5'}"></div></div></div><span class="num">${man(r.a)}<span class="sub">${man(r.b)}</span></span></div>`).join('') || '<div class="muted">対象者がいません</div>'}
@@ -1121,17 +1140,18 @@ function vDrill() {
   <p class="muted">行(または比較グラフの棒)をクリックすると、その人の案件・工事の内訳が開き、上の「部隊別 見込み/受注」「月別 出来高請求額」のグラフもその人の数字に切り替わります。もう一度クリックすると全体に戻ります。内訳の行をクリックすると案件照会を開きます。${note}</p>`;
 }
 function vDash() {
-  const open = S.deals.filter(dealOpen);
+  const sel = drillSel(), selP = S.projects.filter(p => selProj(sel, p)), selPid = new Set(selP.map(p => p.id)); // 選んだ担当者(なければ全体)
+  const open = S.deals.filter(d => dealOpen(d) && selDeal(sel, d));
   const pipeline = open.reduce((a, d) => { const e = latestEstimate(d.id); return a + (e ? estCalc(e).net : 0); }, 0);
-  const contractTotal = S.projects.reduce((a, p) => a + p.contract, 0);
-  const backlog = S.projects.reduce((a, p) => a + p.contract - projBilled(p), 0);
+  const contractTotal = selP.reduce((a, p) => a + p.contract, 0);
+  const backlog = selP.reduce((a, p) => a + p.contract - projBilled(p), 0);
   const ym = today().slice(0, 7);
-  const monthBill = S.invoices.filter(i => i.date.startsWith(ym)).reduce((a, i) => a + i.amount, 0);
-  const ordered = S.orders.reduce((a, o) => a + o.amount, 0);
-  const unpaid = S.orders.reduce((a, o) => a + o.amount - ordPaid(o), 0);
-  const won = S.deals.filter(d => d.status === '受注').length, lost = S.deals.filter(d => d.status === '失注').length;
+  const monthBill = S.invoices.filter(i => i.date.startsWith(ym) && selPid.has(i.projectId)).reduce((a, i) => a + i.amount, 0);
+  const selO = S.orders.filter(o => selPid.has(o.projectId));
+  const ordered = selO.reduce((a, o) => a + o.amount, 0);
+  const unpaid = selO.reduce((a, o) => a + o.amount - ordPaid(o), 0);
+  const won = S.deals.filter(d => d.status === '受注' && selDeal(sel, d)).length, lost = S.deals.filter(d => d.status === '失注' && selDeal(sel, d)).length;
   const gross = contractTotal - ordered;
-  const sel = drillSel(), selP = S.projects.filter(p => selProj(sel, p)), selPid = new Set(selP.map(p => p.id));
   const teamRows = TEAMS.map(t => {
     const pl = open.filter(d => d.team === t && selDeal(sel, d)).reduce((a, d) => { const e = latestEstimate(d.id); return a + (e ? estCalc(e).net : 0); }, 0);
     const wn = selP.filter(p => dealOf(p.dealId).team === t).reduce((a, p) => a + p.contract, 0);
@@ -1158,16 +1178,16 @@ function vDash() {
   S.deals.filter(d => d.status === '見込み' && !activeEsts(d.id).length).forEach(d => al.push(`${badge('見込み')} 見積未作成:${noLink(d)} ${esc(d.customer)}(確度 ${esc(d.prob)})`));
   S.estimates.filter(e => !e.trashed && e.status === '作成中' && dealOpen(dealOf(e.dealId))).forEach(e => al.push(`${badge('未発行')} 見積が未発行:${estLink(e)} ${esc(dealOf(e.dealId).customer)}`));
   S.estimates.filter(e => !e.trashed && e.status === '提出済' && e.issued && addDays(e.issued, e.validDays) < today()).forEach(e => al.push(`${badge('提出済')} 見積の有効期限切れ:${estLink(e)}`));
-  return `${numberingWarn()}<h2>ダッシュボード</h2><p class="lead">${jpDate(today())} 時点の営業・工事・支払の状況</p>
-  <div class="cards">
-    <div class="card"><div class="label">商談中の見込み金額</div><div class="value">${man(pipeline)}</div><div class="note">${open.length}件(最新版見積の税抜額)</div></div>
-    <div class="card"><div class="label">受注累計(税抜)</div><div class="value">${man(contractTotal)}</div><div class="note">受注率 ${won + lost ? Math.round(won / (won + lost) * 100) : 0}%(${won}勝${lost}敗)</div></div>
-    <div class="card"><div class="label">受注残(未請求)</div><div class="value">${man(backlog)}</div><div class="note">契約額 − 請求済額</div></div>
-    <div class="card"><div class="label">今月の出来高請求</div><div class="value">${man(monthBill)}</div><div class="note">税抜</div></div>
-    <div class="card"><div class="label">協力業者 未払残</div><div class="value">${man(unpaid)}</div><div class="note">発注額 − 支払済額</div></div>
-    <div class="card"><div class="label">粗利見込み</div><div class="value">${man(gross)}</div><div class="note">粗利率 ${contractTotal ? (gross / contractTotal * 100).toFixed(1) : '0.0'}%</div></div>
+  return `${numberingWarn()}<div class="dash-head"><div><h2>ダッシュボード</h2><p class="lead">${jpDate(today())} 時点の営業・工事・支払の状況</p></div>${dashTools()}</div>
+  <div class="cards${sel ? ' sel-cards' : ''}">
+    <div class="card"><div class="label" data-who="${sel ? '(' + esc(sel.name) + ')' : ''}">商談中の見込み金額</div><div class="value">${man(pipeline)}</div><div class="note">${open.length}件(最新版見積の税抜額)</div></div>
+    <div class="card"><div class="label" data-who="${sel ? '(' + esc(sel.name) + ')' : ''}">受注累計(税抜)</div><div class="value">${man(contractTotal)}</div><div class="note">受注率 ${won + lost ? Math.round(won / (won + lost) * 100) : 0}%(${won}勝${lost}敗)</div></div>
+    <div class="card"><div class="label" data-who="${sel ? '(' + esc(sel.name) + ')' : ''}">受注残(未請求)</div><div class="value">${man(backlog)}</div><div class="note">契約額 − 請求済額</div></div>
+    <div class="card"><div class="label" data-who="${sel ? '(' + esc(sel.name) + ')' : ''}">今月の出来高請求</div><div class="value">${man(monthBill)}</div><div class="note">税抜</div></div>
+    <div class="card"><div class="label" data-who="${sel ? '(' + esc(sel.name) + ')' : ''}">協力業者 未払残</div><div class="value">${man(unpaid)}</div><div class="note">発注額 − 支払済額</div></div>
+    <div class="card"><div class="label" data-who="${sel ? '(' + esc(sel.name) + ')' : ''}">粗利見込み</div><div class="value">${man(gross)}</div><div class="note">粗利率 ${contractTotal ? (gross / contractTotal * 100).toFixed(1) : '0.0'}%</div></div>
   </div>
-  <div class="chart-sel${sel ? ' on' : ''}"><span>グラフの表示:<b>${esc(selLabel(sel))}</b></span>${sel ? `<button class="small" onclick="drillOpen='';render()">全体に戻す</button><span class="muted">下の実績ドリルダウンで選んだ担当者の数字です</span>` : '<span class="muted">下の実績ドリルダウンで担当者の行(またはグラフ)をクリックすると、その人の数字に切り替わります</span>'}</div>
+  <div class="chart-sel${sel ? ' on' : ''}"><span>グラフの表示:<b>${esc(selLabel(sel))}</b></span>${sel ? `<button class="small" onclick="drillOpen='';render()">全体に戻す</button><span class="muted">選んだ担当者の数字です</span>` : '<span class="muted">ページ上部の担当者ボタン(または下の実績ドリルダウンの行・棒)で、その人の数字に切り替わります</span>'}</div>
   <div class="two">
     <div class="panel${sel ? ' sel-panel' : ''}"><h3 style="margin-top:0">部隊別 見込み/受注${sel ? `<span class="chart-who">${esc(sel.name)}</span>` : ''}</h3><div class="legend"><span><i style="background:#d9895e"></i>見込み(商談中)</span><span><i style="background:var(--accent2)"></i>受注</span></div>${teamHtml}${sel && sel.mode === 'foreman' ? '<p class="muted" style="margin:6px 0 0">※職長には商談中の見込みはありません(担当している受注工事の契約金額のみ)</p>' : ''}</div>
     <div class="panel${sel ? ' sel-panel' : ''}"><h3 style="margin-top:0">月別 出来高請求額(税抜)${sel ? `<span class="chart-who">${esc(sel.name)}</span>` : ''}</h3><div class="vbars">${monthHtml}</div>${sel ? `<p class="muted" style="margin:6px 0 0">※${esc(sel.name)}さんが${sel.mode === 'sales' ? '営業担当' : '施工担当(職長)'}の工事の請求額</p>` : ''}</div>
