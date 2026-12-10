@@ -111,6 +111,7 @@ tr.drill-sub>td{background:#fbfbf9;padding:6px 10px 12px 26px!important}
 @media (max-width:760px){.drill-item{grid-template-columns:1fr 1fr}.drill-item .t{grid-column:1/-1;white-space:normal}.drill-head{display:none}}
 tr.drill-total td{font-weight:700;background:#f6f7f4}
 .gantt-ghost{position:fixed;z-index:1000;pointer-events:none;height:22px;line-height:22px;padding:0 8px;border-radius:4px;color:#fff;font-size:12px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.3);transform:translate(-50%,-130%)}
+.gantt .gsec{grid-column:1/-1;position:sticky;left:0;background:#eef0ec;border-bottom:1px solid var(--line);padding:3px 8px;font-size:11px;font-weight:700;color:var(--muted)}
 .gantt .gempty{color:var(--muted);padding:0 10px;position:absolute;left:0;top:50%;transform:translateY(-50%);z-index:2;background:rgba(255,255,255,.8)}
 .alerts{list-style:none;padding:0;margin:0}
 .alerts li{padding:7px 0;border-bottom:1px dashed var(--line);font-size:13px}
@@ -302,7 +303,7 @@ function sample() {
       {code:'A', name:'本社', addr:'〒300-0000 茨城県架空市サンプル町1-2-3', tel:'TEL 000-000-0000'},
       {code:'T', name:'東京支店', addr:'〒100-0000 東京都架空区サンプル1-1-1', tel:'TEL 00-0000-0000'}
     ],
-    seq: {'2610': 1, '2611': 2},
+    seq: {'2610': 1, '2611': 4},
     users: [
       {id:'u1', loginId:'admin', name:'山田 管理', role:'管理者', branch:'A', active:true, created:'2026-07-01', pw:'demo1234'},
       {id:'u2', loginId:'suzuki', name:'鈴木', role:'営業スタッフ', branch:'A', active:true, created:'2026-07-01', pw:'demo1234'},
@@ -323,6 +324,8 @@ function sample() {
       {id:'d3', no:'A2611001', branch:'A', customer:'架空市 契約検査課', title:'旧公民館 解体工事(一般競争入札)', address:'架空市本町1-1', structure:'RC造', area:1800, team:'大規模・公共', owner:'高橋', source:'入札', status:'見積提出', prob:'B', created:'2026-11-02', note:'開札 12月上旬予定', start:'2027-01-10', end:'2027-03-31'},
       {id:'d8', no:'T2611002', branch:'T', customer:'株式会社サンプル工業', title:'東京事務所 内装解体', address:'架空区みなと4-4', structure:'内装のみ', area:200, team:'小規模解体', owner:'高橋', source:'Web問合せ', status:'失注', prob:'C', created:'2026-11-06', note:'工期が合わず失注(番号は欠番)'},
       {id:'d4', no:'', branch:'', customer:'田中 花子 様', title:'空き家 解体工事', address:'架空市さくら台8-12', structure:'木造', area:80, team:'小規模解体', owner:'伊藤', source:'Web問合せ', status:'見込み', prob:'A', created:'2026-11-12', note:'現地調査 11/28 予定。補助金の利用を検討中', start:'2027-01-15', end:'2027-02-05'},
+      {id:'d9', no:'A2611003', branch:'A', customer:'小川 誠 様', title:'小川様邸 解体工事', address:'架空市あおば台3-7', structure:'木造', area:140, team:'小規模解体', owner:'伊藤', source:'紹介', status:'受注', prob:'A', created:'2026-11-20', note:'年明けに新築着工予定。前面道路が狭く4t車まで', start:'2026-12-14', end:'2027-01-08'},
+      {id:'d10', no:'A2611004', branch:'A', customer:'株式会社サンプル商会', title:'旧倉庫・事務所棟 解体工事', address:'架空市港町6-2', structure:'S造', area:450, team:'小規模解体', owner:'中村', source:'リピート', status:'受注', prob:'A', created:'2026-11-26', note:'倉庫内の残置物撤去を含む', start:'2026-12-21', end:'2027-02-10'},
       {id:'d7', no:'', branch:'', customer:'山本 様', title:'物置・ブロック塀 撤去', address:'架空市ひばり野4-3', structure:'その他', area:15, team:'小規模解体', owner:'中村', source:'紹介', status:'見込み', prob:'C', created:'2026-11-18', note:''}
     ],
     estimates: [
@@ -332,6 +335,8 @@ function sample() {
       {id:'e4', dealId:'d5', no:'A2610001-01', ver:1, branch:'A', createdAt:'2026-10-27', issued:'2026-10-27', validDays:30, expenseRate:8, status:'提出済', createdBy:'鈴木', items:[it('仮設工事','仮設工事(養生シート)','式',1,350000),it('解体工事','建物解体(S造)','㎡',300,9500),it('産廃処分','産廃処分(混合廃棄物)','㎥',20,18000),it('付帯工事','整地','㎡',300,500)]},
       {id:'e4b', dealId:'d5', no:'A2610001-02', ver:2, branch:'A', createdAt:'2026-11-10', issued:'2026-11-10', validDays:30, expenseRate:6, status:'提出済', createdBy:'鈴木', items:[it('仮設工事','仮設工事(養生シート)','式',1,320000),it('解体工事','建物解体(S造)','㎡',300,9000),it('産廃処分','産廃処分(混合廃棄物)','㎥',20,17000),it('付帯工事','整地','㎡',300,500)]},
       {id:'e3', dealId:'d3', no:'A2611001-01', ver:1, branch:'A', createdAt:'2026-11-05', issued:'2026-11-05', validDays:60, expenseRate:6, status:'提出済', createdBy:'高橋', items:[it('仮設工事','仮設工事','式',1,5200000),it('解体工事','建物解体(RC造)','㎡',1800,19000),it('解体工事','基礎・杭撤去','式',1,4500000),it('産廃処分','産廃処分(コンクリートがら)','t',1400,3500),it('産廃処分','産廃処分(混合廃棄物)','㎥',80,18000)]},
+      {id:'e7', dealId:'d9', no:'A2611003-01', ver:1, branch:'A', createdAt:'2026-11-22', issued:'2026-11-22', validDays:30, expenseRate:8, status:'受注', adopted:true, createdBy:'伊藤', items:[it('仮設工事','仮設工事(足場・養生シート)','式',1,300000),it('解体工事','建物解体(木造)','㎡',140,8000),it('解体工事','基礎撤去','式',1,280000),it('産廃処分','産廃処分(混合廃棄物)','㎥',25,18000)]},
+      {id:'e8', dealId:'d10', no:'A2611004-01', ver:1, branch:'A', createdAt:'2026-11-28', issued:'2026-11-28', validDays:30, expenseRate:7, status:'受注', adopted:true, createdBy:'中村', items:[it('仮設工事','仮設工事(足場・養生)','式',1,650000),it('解体工事','建物解体(S造)','㎡',450,9500),it('産廃処分','産廃処分(混合廃棄物)','㎥',40,17000),it('付帯工事','整地','㎡',600,500)]},
       {id:'e6', dealId:'d8', no:'T2611002-01', ver:1, branch:'T', createdAt:'2026-11-08', issued:'2026-11-12', validDays:30, expenseRate:8, status:'失注', createdBy:'高橋', items:[it('仮設工事','養生','式',1,60000),it('解体工事','内装解体','㎡',200,4000),it('産廃処分','産廃処分(混合廃棄物)','㎥',30,18000)]}
     ],
     drafts: {},
@@ -346,7 +351,9 @@ function sample() {
     ],
     projects: [
       {id:'p1', no:'A2154', dealId:'d1', estimateId:'e1', created:'2026-09-10', contract:2160000, start:'2026-10-05', end:'2026-11-10', ec:'締結済', ecSent:'2026-09-08', ecSigned:'2026-09-10', actualStart:'2026-10-06', actualEnd:'2026-11-12', crewType:'自社職長', crewName:'小林', meetingDate:'2026-10-01', scheduleNote:'雨天で2日延長'},
-      {id:'p2', no:'T2036', dealId:'d2', estimateId:'e2', created:'2026-08-08', contract:33170000, start:'2026-09-01', end:'2027-01-31', ec:'締結済', ecSent:'2026-08-05', ecSigned:'2026-08-08', actualStart:'2026-09-01', actualEnd:'', crewType:'協力業者', crewName:'有限会社サンプル重機', meetingDate:'2026-11-16', scheduleNote:'躯体解体 4階→3階へ。12月中旬にコンがら搬出のピーク'}
+      {id:'p2', no:'T2036', dealId:'d2', estimateId:'e2', created:'2026-08-08', contract:33170000, start:'2026-09-01', end:'2027-01-31', ec:'締結済', ecSent:'2026-08-05', ecSigned:'2026-08-08', actualStart:'2026-09-01', actualEnd:'', crewType:'協力業者', crewName:'有限会社サンプル重機', meetingDate:'2026-11-16', scheduleNote:'躯体解体 4階→3階へ。12月中旬にコンがら搬出のピーク'},
+      {id:'p3', no:'A2611003', dealId:'d9', estimateId:'e7', created:'2026-11-30', contract:2322000, start:'2026-12-14', end:'2027-01-08', ec:'締結済', ecSent:'2026-11-27', ecSigned:'2026-11-30', actualStart:'', actualEnd:'', crewType:'', crewName:'', meetingDate:'', scheduleNote:''},
+      {id:'p4', no:'A2611004', dealId:'d10', estimateId:'e8', created:'2026-12-03', contract:6318350, start:'2026-12-21', end:'2027-02-10', ec:'送付済', ecSent:'2026-12-03', ecSigned:'', actualStart:'', actualEnd:'', crewType:'', crewName:'', meetingDate:'', scheduleNote:''}
     ],
     invoices: [
       {id:'i1', no:'INV-001', projectId:'p2', date:'2026-09-30', cumRate:15, amount:4975500},
@@ -394,6 +401,15 @@ function normalize() {
   if (!S.settings.numbering) S.settings.numbering = base.settings.numbering;
   if (!S.branches.length) S.branches = base.branches;
   S.estimates.forEach(e => e.items.forEach(i => { if (!CATS.includes(i.cat)) i.cat = autoCat(i.name); }));
+  // 2026-12 追加サンプル(工程会議のドラッグ用・施工担当未定の工事2件)。以前のデモデータを使っている場合に一度だけ追加する
+  if (!S.settings.sample202612) {
+    S.settings.sample202612 = true;
+    const add = (k, ids) => base[k].filter(x => ids.includes(x.id) && !S[k].some(y => y.id === x.id || (x.no && y.no === x.no))).forEach(x => S[k].push(x));
+    if (!S.deals.some(d => d.no === 'A2611003' || d.no === 'A2611004')) {
+      add('deals', ['d9', 'd10']); add('estimates', ['e7', 'e8']); add('projects', ['p3', 'p4']);
+      S.seq['2611'] = Math.max(S.seq['2611'] || 0, 4);
+    }
+  }
 }
 function load() { try { const raw = localStorage.getItem(KEY); S = raw ? JSON.parse(raw) : sample(); } catch (e) { S = sample(); } normalize(); }
 function save() {
@@ -617,8 +633,8 @@ const GANTT_COLOR = {'自社職長': 'var(--accent2)', '協力業者': '#d9895e'
 const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1, 2) + '-' + pad(d.getDate(), 2);
 function ganttWindow() {
   const n = new Date(); const y = n.getFullYear(), m = n.getMonth();
-  const a = ganttRange === 'next' ? new Date(y, m + 1, 1) : new Date(y, m, 1);
-  const b = ganttRange === 'cur' ? new Date(y, m + 1, 0) : new Date(y, m + 2, 0);
+  const a = ganttRange === 'next' ? new Date(y, m + 1, 1) : ganttRange === 'prev' ? new Date(y, m - 1, 1) : new Date(y, m, 1);
+  const b = ganttRange === 'next' || ganttRange === 'both' ? new Date(y, m + 2, 0) : ganttRange === 'prev' ? new Date(y, m, 0) : new Date(y, m + 1, 0);
   const days = []; for (let d = new Date(a); d <= b; d.setDate(d.getDate() + 1)) days.push(new Date(d));
   return {from: ymd(a), to: ymd(b), days};
 }
@@ -631,10 +647,12 @@ function vGantt(where) {
   const W = ganttWindow(), n = W.days.length, cw = ganttRange === 'both' ? 22 : 34, LW = window.innerWidth < 760 ? 124 : 190, td = today();
   const idx = s => Math.round((new Date(s + 'T00:00:00') - new Date(W.from + 'T00:00:00')) / 864e5);
   const inWin = sp => sp.s && sp.s <= W.to && sp.e >= W.from;
+  // 表示対象:表示期間にかかる工事のうち、その期間に未完工だったもの(期間中に完工したものを含む)。完工日が表示期間より前の工事は出さない。表示月を切り替えると対象も切り替わる
+  const inScope = p => !projDone(p) || p.actualEnd >= W.from;
   const item = p => { const sp = projSpan(p); return {p, ...sp}; };
   const bar = (it, top) => { const p = it.p, d = dealOf(p.dealId), a = Math.max(0, idx(it.s)), b = Math.min(n - 1, idx(it.e));
     const cls = ' drag' + (it.fixed ? '' : ' plan') + (it.s < W.from ? ' cl' : '') + (it.e > W.to ? ' cr' : '');
-    const label = ganttMode === 'crew' ? `${p.no} ${d.title}` : `${p.crewName || '施工担当 未定'}`;
+    const label = ganttMode === 'project' ? `${p.crewName || '施工担当 未定'}` : `${p.no} ${d.title}`;
     const tip = `${p.no} ${d.title}\n施工担当:${p.crewType ? p.crewType + ' ' : ''}${p.crewName || '未定'}\n${it.fixed ? '確定' : '予定'}:${it.s} 〜 ${it.e}${p.actualStart && !p.actualEnd ? '(完工日は予定)' : ''}\n状況:${projStage(p)}`;
     return `<div class="gbar${cls}" style="left:${a * cw + 1}px;width:${(b - a + 1) * cw - 2}px;top:${top}px;background-color:${GANTT_COLOR[p.crewType || '']}" title="${esc(tip)}" data-pid="${p.id}" onclick="ganttClick('${p.dealId}')">${esc(label)}</div>`; };
   const bg = W.days.map((d, i) => { const we = d.getDay() === 0 || d.getDay() === 6, ms = i > 0 && d.getDate() === 1; return we || ms ? `<div class="gcell${we ? ' we' : ''}${ms ? ' ms' : ''}" style="left:${i * cw}px;width:${cw}px"></div>` : ''; }).join('')
@@ -643,30 +661,39 @@ function vGantt(where) {
     return `<div class="gl" style="height:${h}px">${labelHtml}</div><div class="gr" ${dropKey !== undefined ? `data-crew="${esc(dropKey)}"` : ''} style="height:${h}px;width:${n * cw}px">${bg}${lanes.length ? lanes.map((l, k) => l.map(it => bar(it, top0 + k * 24)).join('')).join('') : `<div class="gempty">${emptyMsg}</div>`}</div>`; };
   // 見出し(月・日)
   const months = []; W.days.forEach((d, i) => { const k = d.getFullYear() + '/' + (d.getMonth() + 1); if (!months.length || months[months.length - 1].k !== k) months.push({k, i, c: 0, m: d.getMonth() + 1, y: d.getFullYear()}); months[months.length - 1].c++; });
-  const head = `<div class="gl" style="grid-row:span 2;background:#f6f7f4"><b>${ganttMode === 'crew' ? '自社職人(職長)' : '工事'}</b></div>`
+  const head = `<div class="gl" style="grid-row:span 2;background:#f6f7f4"><b>${ganttMode === 'crew' ? '自社職人(職長)' : ganttMode === 'all' ? '施工担当(全数)' : '工事'}</b></div>`
     + `<div style="display:flex;width:${n * cw}px">${months.map(m => `<div class="gm" style="width:${m.c * cw}px;box-sizing:border-box">${m.y}年${m.m}月</div>`).join('')}</div>`
     + `<div style="display:flex;width:${n * cw}px">${W.days.map(d => { const ds = ymd(d), we = d.getDay() === 0 || d.getDay() === 6; return `<div class="gd${we ? ' we' : ''}${ds === td ? ' td' : ''}" style="width:${cw}px">${d.getDate()}<br>${'日月火水木金土'[d.getDay()]}</div>`; }).join('')}</div>`;
   let body = '';
+  const ckey = (t, nm) => t && nm ? `${t}:${nm}` : '';
+  const undRow = list => row(`<b style="color:var(--ng)">施工担当 未定</b><span class="sub">${list.length ? `工程会議で決定 ${list.length}件` : 'ここへ移すと担当を外す'}</span>`, ganttLanes(list), list.length ? '' : '担当を外す工事はここへドラッグ', '');
   if (ganttMode === 'crew') {
-    const own = S.projects.filter(p => p.crewType === '自社職長' && p.crewName);
+    const own = S.projects.filter(p => p.crewType === '自社職長' && p.crewName && inScope(p));
     const names = [...new Set([...usersByRole('職長'), ...own.map(p => p.crewName)])];
     body = names.map(nm => { const its = own.filter(p => p.crewName === nm).map(item).filter(inWin); const busy = its.length;
-      return row(`<b>${esc(nm)}</b><span class="sub">${busy ? `担当 ${busy}件` : '空き'}</span>`, ganttLanes(its), 'この期間の担当工事はありません', nm); }).join('');
-    const und = S.projects.filter(p => !p.crewName && !projDone(p)).map(item).filter(inWin);
-    body += row(`<b style="color:var(--ng)">施工担当 未定</b><span class="sub">${und.length ? `工程会議で決定 ${und.length}件` : 'ここへ移すと担当を外す'}</span>`, ganttLanes(und), und.length ? '' : '担当を外す工事はここへドラッグ', '');
-
+      return row(`<b>${esc(nm)}</b><span class="sub">${busy ? `担当 ${busy}件` : '空き'}</span>`, ganttLanes(its), 'この期間の担当工事はありません', ckey('自社職長', nm)); }).join('');
+    body += undRow(S.projects.filter(p => !p.crewName && inScope(p)).map(item).filter(inWin));
+  } else if (ganttMode === 'all') {
+    // 全数:自社職長・協力業者・未定のすべて。対象は未完工の工事+当月に完工した工事
+    const target = S.projects.filter(inScope);
+    const grp = (type, names, sub) => names.map(nm => { const its = target.filter(p => p.crewType === type && p.crewName === nm).map(item).filter(inWin);
+      return row(`<b>${esc(nm)}</b><span class="sub">${sub} ${its.length ? `${its.length}件` : '空き'}</span>`, ganttLanes(its), 'この期間の工事はありません', ckey(type, nm)); }).join('');
+    const own = [...new Set([...usersByRole('職長'), ...target.filter(p => p.crewType === '自社職長' && p.crewName).map(p => p.crewName)])];
+    const subs = [...new Set([...S.subs.map(x => x.name), ...target.filter(p => p.crewType === '協力業者' && p.crewName).map(p => p.crewName)])];
+    body = `<div class="gsec">自社職長</div>` + grp('自社職長', own, '自社職長') + `<div class="gsec">協力業者</div>` + grp('協力業者', subs, '協力業者')
+      + `<div class="gsec">未定</div>` + undRow(target.filter(p => !p.crewName).map(item).filter(inWin));
   } else {
-    const its = S.projects.map(item).filter(inWin).sort((a, b) => a.s.localeCompare(b.s));
+    const its = S.projects.filter(inScope).map(item).filter(inWin).sort((a, b) => a.s.localeCompare(b.s));
     body = its.map(it => { const p = it.p, d = dealOf(p.dealId); return row(`<b title="${esc(p.no + ' ' + d.title)}">${esc(p.no)} ${esc(d.title)}</b><span class="sub">${badge(projStage(p))} ${esc(d.team)}</span>`, [[it]], ''); }).join('')
       || row('<span class="sub">この期間の工事はありません</span>', [], '');
   }
   const seg = (v, cur, l, fn) => `<button class="${v === cur ? 'on' : ''}" onclick="${fn}='${v}';render()">${l}</button>`;
   return `<div class="gantt-head"><h3>${where === 'schedule' ? '工程ガントチャート(ドラッグで担当・着工日を変更)' : '工程ガントチャート'}</h3><div class="toolbar" style="margin:0">
-    <div class="seg">${seg('crew', ganttMode, '自社職人別', 'ganttMode')}${seg('project', ganttMode, '工事別', 'ganttMode')}</div>
-    <div class="seg">${seg('both', ganttRange, '当月+次月', 'ganttRange')}${seg('cur', ganttRange, '当月', 'ganttRange')}${seg('next', ganttRange, '次月', 'ganttRange')}</div></div></div>
+    <div class="seg">${seg('crew', ganttMode, '自社職人別', 'ganttMode')}${seg('project', ganttMode, '工事別', 'ganttMode')}${seg('all', ganttMode, '全数', 'ganttMode')}</div>
+    <div class="seg">${seg('prev', ganttRange, '先月', 'ganttRange')}${seg('cur', ganttRange, '当月', 'ganttRange')}${seg('next', ganttRange, '次月', 'ganttRange')}${seg('both', ganttRange, '当月+次月', 'ganttRange')}</div></div></div>
   <div class="legend"><span><i style="background:var(--accent2)"></i>自社職長</span><span><i style="background:#d9895e"></i>協力業者</span><span><i style="background:#8a928d"></i>施工担当 未定</span><span>斜線 = 着工日が未確定(見積時の予定日)</span><span><i style="background:var(--accent);width:2px"></i>今日</span></div>
   <div class="gantt-wrap"><div class="gantt" data-cw="${cw}" style="grid-template-columns:${LW}px ${n * cw}px">${head}${body}</div></div>
-  <p class="muted">※工期は工程会議で確定した着工日・完工日を優先し、未確定の場合は見積時の予定日で表示します。バーをクリックすると案件照会を開きます。${ganttMode === 'crew' ? '自社職人別は施工担当が「自社職長」の工事を職長ごとに表示します(協力業者の工事は工事別で確認できます)。' : ''}<br><b>バーを${ganttMode === 'crew' ? '上下(別の職長・「施工担当 未定」の行)へドラッグすると施工担当を、' : ''}左右へドラッグすると着工日(工期の日数はそのまま)を変更できます</b>(スマートフォンはバーを長押ししてから動かします)。日付を動かしたときは、保存前に「着工予定日」か「着工確定日」かを選びます。変更は変更履歴に記録されます。</p>`;
+  <p class="muted">※表示期間(${W.from.slice(0, 4)}年${+W.from.slice(5, 7)}月${W.from.slice(0, 7) === W.to.slice(0, 7) ? '' : `〜${+W.to.slice(5, 7)}月`})にかかる工事のうち、その期間に施工中・着工前だった工事と、その期間中に完工した工事を表示します。表示期間より前に完工した工事は表示しません(表示月を切り替えると対象も切り替わります)。工期は工程会議で確定した着工日・完工日を優先し、未確定の場合は見積時の予定日で表示します。バーをクリックすると案件照会を開きます。${ganttMode === 'crew' ? '自社職人別は施工担当が「自社職長」の工事を職長ごとに表示します(協力業者の工事は全数・工事別で確認できます)。' : ganttMode === 'all' ? '全数は自社職長・協力業者・未定のすべての工事を担当ごとに表示します。' : ''}<br><b>バーを${ganttMode !== 'project' ? `上下(別の${ganttMode === 'all' ? '職長・協力業者' : '職長'}・「施工担当 未定」の行)へドラッグすると施工担当を、` : ''}左右へドラッグすると着工日(工期の日数はそのまま)を変更できます</b>(スマートフォンはバーを長押ししてから動かします)。日付を動かしたときは、保存前に「着工予定日」か「着工確定日」かを選びます。変更は変更履歴に記録されます。</p>`;
 }
 /* ガントチャート:バーをドラッグして施工担当(職長)を変更。マウスは押して動かす、タッチは長押し(0.35秒)で開始 */
 let ganttDrag = null, ganttJustDragged = false;
@@ -695,7 +722,7 @@ function ganttMoveGhost(x, y) {
   g.dx = Math.round((x - g.x0 + (w ? w.scrollLeft - g.scroll0 : 0)) / g.cw);
   const p = projOf(g.pid), sp = projSpan(p), to = g.row ? g.row.dataset.crew : g.srcCrew;
   const md = v => v ? +v.slice(5, 7) + '/' + +v.slice(8, 10) : '';
-  g.ghost.textContent = `${p.no} 着工 ${md(addDays(sp.s, g.dx))}〜完工 ${md(addDays(sp.e, g.dx))}${g.dx ? `(${g.dx > 0 ? '+' : ''}${g.dx}日)` : ''}${to !== undefined && to !== g.srcCrew ? ' → ' + (to || '未定') : ''}`;
+  g.ghost.textContent = `${p.no} 着工 ${md(addDays(sp.s, g.dx))}〜完工 ${md(addDays(sp.e, g.dx))}${g.dx ? `(${g.dx > 0 ? '+' : ''}${g.dx}日)` : ''}${to !== undefined && to !== g.srcCrew ? ' → ' + crewLabel(to) : ''}`;
 }
 function ganttMove(e) {
   const g = ganttDrag; if (!g) return;
@@ -712,15 +739,18 @@ function ganttEnd(e) {
   const to = g.row ? g.row.dataset.crew : g.srcCrew; // 行の外で離したときは担当はそのまま
   ganttChange(g.pid, to === g.srcCrew ? undefined : to, g.dx);
 }
-function ganttChange(pid, name, dx) { // name: undefined=担当は変えない / ''=未定へ / 職長名
-  const p = projOf(pid), d = dealOf(p.dealId), cur = p.crewType === '自社職長' ? p.crewName : '';
-  const crewChg = name !== undefined && (name || '') !== (cur || ''), dateChg = !!dx;
+const crewParse = k => { if (!k) return {type: '', name: ''}; const i = k.indexOf(':'); return i < 0 ? {type: '自社職長', name: k} : {type: k.slice(0, i), name: k.slice(i + 1)}; };
+const crewLabel = k => { const c = crewParse(k); return c.name ? (c.type === '協力業者' ? '協力業者 ' : '') + c.name : '未定'; };
+function ganttChange(pid, key, dx) { // key: undefined=担当は変えない / ''=未定へ / '自社職長:名前' '協力業者:名前'
+  const p = projOf(pid), d = dealOf(p.dealId), curKey = p.crewName ? `${p.crewType || '自社職長'}:${p.crewName}` : '';
+  const crewChg = key !== undefined && key !== curKey, dateChg = !!dx;
   if (!crewChg && !dateChg) return;
-  const sp = projSpan(p), ns = addDays(sp.s, dx || 0), ne = addDays(sp.e, dx || 0), who = crewChg ? name : cur;
-  const clash = who ? S.projects.filter(x => x.id !== p.id && x.crewType === '自社職長' && x.crewName === who && !projDone(x)).filter(x => { const o = projSpan(x); return o.s && o.s <= ne && o.e >= ns; }) : [];
+  const to = crewParse(crewChg ? key : curKey), cur = crewLabel(curKey), name = crewChg ? crewLabel(key) : undefined;
+  const sp = projSpan(p), ns = addDays(sp.s, dx || 0), ne = addDays(sp.e, dx || 0), who = to.name;
+  const clash = who ? S.projects.filter(x => x.id !== p.id && x.crewType === to.type && x.crewName === who && !projDone(x)).filter(x => { const o = projSpan(x); return o.s && o.s <= ne && o.e >= ns; }) : [];
   const planDur = p.start && p.end ? dayDiff(p.end, p.start) : dayDiff(sp.e, sp.s);
   const html = `<p style="margin-top:0"><b>${esc(p.no)} ${esc(d.title)}</b> の工程を変更します。</p>
-    ${crewChg ? `<div class="preview" style="font-size:15px">施工担当:${esc(cur || '未定')} → <b>${esc(name || '未定(担当を外す)')}</b></div>` : ''}
+    ${crewChg ? `<div class="preview" style="font-size:15px">施工担当:${esc(cur)} → <b>${esc(key ? name : '未定(担当を外す)')}</b></div>` : ''}
     ${dateChg ? `<div class="preview" style="font-size:15px;margin-top:8px">着工日:${esc(sp.s)} → <b>${esc(ns)}</b>(${dx > 0 ? '+' : ''}${dx}日)<br>完工日:${esc(sp.e)} → <b>${esc(ne)}</b>(工期の日数はそのまま)</div>
       <p style="margin:14px 0 6px"><b>この着工日をどちらとして保存しますか? *</b></p>
       <div class="kind-pick">
@@ -728,13 +758,13 @@ function ganttChange(pid, name, dx) { // name: undefined=担当は変えない /
         <button type="button" data-kind="fix" onclick="ganttPickKind(this)"><b>着工確定日</b><span>工程会議で確定した日(確定着工日・確定完工日)として登録します。会議日は本日になります。</span></button>
       </div>
       ${p.actualStart ? '<p class="muted" style="margin:6px 0 0">※この工事は着工日が確定済みです。「着工予定日」を選ぶと予定日だけが変わり、チャートは確定日のまま表示されます。</p>' : ''}` : ''}
-    ${clash.length ? `<p class="warnbar" style="margin-top:12px">${esc(who)} さんは同じ期間に別の工事を担当しています:<br>${clash.map(x => `${esc(x.no)} ${esc(dealOf(x.dealId).title)}(${esc(projSpan(x).s)} 〜 ${esc(projSpan(x).e)})`).join('<br>')}</p>` : ''}
+    ${clash.length ? `<p class="warnbar" style="margin-top:12px">${esc(who)}${to.type === '協力業者' ? '' : ' さん'}は同じ期間に別の工事を担当しています:<br>${clash.map(x => `${esc(x.no)} ${esc(dealOf(x.dealId).title)}(${esc(projSpan(x).s)} 〜 ${esc(projSpan(x).e)})`).join('<br>')}</p>` : ''}
     <label class="fld" style="margin-top:12px"><span>変更理由・メモ(任意。工程メモに追記されます)</span><input id="ga-note" autocomplete="off" placeholder="例:前の現場が延びたため着工を3日後ろへ"></label>`;
   openModal(dateChg ? '工程の変更(着工日)' : '施工担当の変更', html, () => {
     let kind = '';
     if (dateChg) { const on = $('#modal-body .kind-pick button.on'); if (!on) { $('#modal-err').textContent = '「着工予定日」か「着工確定日」かを選んでください'; return false; } kind = on.dataset.kind; }
     const note = $('#ga-note').value.trim(), msgs = [];
-    if (crewChg) { Object.assign(p, name ? {crewType: '自社職長', crewName: name} : {crewType: '', crewName: ''}); msgs.push(`担当 ${cur || '未定'}→${name || '未定'}`); }
+    if (crewChg) { Object.assign(p, {crewType: to.type, crewName: to.name}); msgs.push(`担当 ${cur}→${name}`); }
     if (kind === 'plan') { p.start = p.actualStart ? addDays(p.start || sp.s, dx) : ns; p.end = addDays(p.start, planDur); msgs.push(`着工予定日 ${p.start}`); }
     if (kind === 'fix') { p.actualStart = ns; p.actualEnd = ne; p.meetingDate = today(); msgs.push(`着工確定日 ${ns}・完工確定日 ${ne}`); }
     if (note) p.scheduleNote = (p.scheduleNote ? p.scheduleNote + '\n' : '') + `${today()} ${msgs.join('、')}:${note}`;
