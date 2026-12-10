@@ -967,13 +967,14 @@ function ganttChange(pid, key, dx, opt) { // key: undefined=担当は変えな�
     if (dateChg) { const on = $('#modal-body .kind-pick button.on'); if (!on) { $('#modal-err').textContent = '「着工予定日」か「着工確定日」かを選んでください'; return false; } kind = on.dataset.kind; }
     const note = $('#ga-note').value.trim(), msgs = [];
     if (crewChg) { Object.assign(p, {crewType: to.type, crewName: to.name}); msgs.push(`担当 ${cur}→${name}`); }
-    if (kind === 'plan') { p.start = p.actualStart ? addDays(p.start || sp.s, dx) : ns; p.end = endFromStart(p.start, planWd); if (!p.actualStart) p.placed = true; msgs.push(`着工予定日 ${p.start}${!p.actualStart ? '(仮置き)' : ''}`); }
+    if (kind === 'plan') { p.start = p.actualStart ? addDays(p.start || sp.s, dx) : ns; p.end = endFromStart(p.start, planWd); if (!p.actualStart) p.placed = true; syncDealDates(p); msgs.push(`着工予定日 ${p.start}${!p.actualStart ? '(仮置き)' : ''}`); }
     if (kind === 'fix') { p.actualStart = ns; p.placed = false; if (p.actualEnd) { p.actualEnd = ne; msgs.push(`着工確定日 ${ns}・完工確定日 ${ne}`); } else msgs.push(`着工確定日 ${ns}(完工見込み ${ne})`); p.meetingDate = today(); }
     if (note) p.scheduleNote = (p.scheduleNote ? p.scheduleNote + '\n' : '') + `${today()} ${msgs.join('、')}:${note}`;
     toast(`${p.no}:${msgs.join('、')} に変更しました`);
   }, '変更する');
   if (dateChg) $('#modal-save').disabled = true; // 予定/確定を選ぶまで保存できない
 }
+function syncDealDates(p) { const d = dealOf(p.dealId); if (d.id) { d.start = p.start; d.end = p.end; } } // 受注工事の予定日を案件の工期予定にも反映
 function ganttLocked(pid, what) { // 確定した日付をスライドしようとしたとき
   const p = projOf(pid), d = dealOf(p.dealId);
   openModal('日程を変更できません', `<div class="lockmsg"><div class="lockicon">!</div><div><b>日程が確定状態のため、詳細を表示して工程会議メニューで変更してください</b>
@@ -1004,7 +1005,7 @@ function ganttChangeEnd(pid, dx) { // バー右端のドラッグ:完工日だ�
   openModal('工程の変更(完工日)', html, () => {
     const on = $('#modal-body .kind-pick button.on'); if (!on) { $('#modal-err').textContent = '「完工予定日」か「完工確定日」かを選んでください'; return false; }
     const kind = on.dataset.kind, note = $('#ga-note').value.trim(); let msg;
-    if (kind === 'plan') { const v = p.end ? addDays(p.end, dx) : ne; if (p.start && v < p.start) return err('完工予定日は着工予定日以降にしてください'); p.end = v; msg = `完工予定日 ${v}`; }
+    if (kind === 'plan') { const v = p.end ? addDays(p.end, dx) : ne; if (p.start && v < p.start) return err('完工予定日は着工予定日以降にしてください'); p.end = v; syncDealDates(p); msg = `完工予定日 ${v}`; }
     else { if (ne < p.actualStart) return err('完工確定日は確定着工日以降にしてください'); p.actualEnd = ne; p.meetingDate = today(); msg = `完工確定日 ${ne}`; }
     if (note) p.scheduleNote = (p.scheduleNote ? p.scheduleNote + '\n' : '') + `${today()} ${msg}:${note}`;
     toast(`${p.no}:${msg} に変更しました`);
@@ -1970,7 +1971,12 @@ const act = {
   numLock() { const v = act.numRead(); if (!confirm(`採番ルールを「${v.rule === 'monthly' ? '月次方式' : '決算期方式'}」で確定します。確定後は変更できません。よろしいですか?`)) return; Object.assign(S.settings.numbering, v, {locked: true, lockedAt: today()}); save(); render(); toast('採番ルールを確定しました'); },
   /* --- 案件 --- */
   dealNew() { formModal('新規案件', dealFields(), {prob: 'B', owner: ME && ME.role === '営業スタッフ' ? ME.name : ''}, o => { if (o.start && o.end && o.end < o.start) return err('完工予定日は着工予定日以降にしてください'); S.deals.push({id: uid(), no: '', branch: '', status: '見込み', created: today(), ...o}); toast('案件を登録しました(工事Noは見積作成時に採番)'); }); },
-  dealEdit(id) { const d = dealOf(id); formModal('案件編集 ' + (d.no || '(未採番)'), dealFields(), d, o => { if (o.start && o.end && o.end < o.start) return err('完工予定日は着工予定日以降にしてください'); Object.assign(d, o); }); },
+  dealEdit(id) { const d = dealOf(id); formModal('案件編集 ' + (d.no || '(未採番)'), dealFields(), d, o => { if (o.start && o.end && o.end < o.start) return err('完工予定日は着工予定日以降にしてください'); Object.assign(d, o);
+    // 受注済みの案件は、受注工事の着工予定日・完工予定日(カード・ガントチャートの予定)も合わせる
+    const p = projOfDeal(d.id), ch = [];
+    if (p && o.start && o.start !== p.start) { p.start = o.start; ch.push('着工予定日'); }
+    if (p && o.end && o.end !== p.end) { p.end = o.end; ch.push('完工予定日'); }
+    if (ch.length) toast(`受注工事 ${p.no} の${ch.join('・')}も更新しました`); }); },
   dealDel(id) { if (S.estimates.some(e => e.dealId === id)) return toast('見積がある案件は削除できません(失注にしてください)'); if (confirm('この案件を削除しますか?')) { S.deals = S.deals.filter(d => d.id !== id); save(); go('deals'); } },
   dealLost(id) { const d = dealOf(id); if (!confirm(`${d.no || ''} ${d.title} を失注にしますか?\n工事Noは欠番となり、再利用されません。`)) return; d.status = '失注'; activeEsts(id).forEach(e => e.status = '失注'); delete S.drafts[id]; save(); render(); toast('失注にしました'); },
   /* --- 見積 --- */
@@ -2048,7 +2054,7 @@ const act = {
     $$('input[name=adopt]').forEach(r => r.onchange = () => { const e = estOf(r.value); $('#modal-body [name=contract]').value = estCalc(e).net; upd(); });
     upd();
   },
-  projEdit(id) { const p = projOf(id); formModal('工事編集 ' + p.no, PROJ_FIELDS, p, o => { if (o.end < o.start) return err('完工予定日は着工予定日以降にしてください'); if (Number(o.contract) < projBilled(p)) return err('契約金額が請求済額を下回っています'); Object.assign(p, o, {contract: Number(o.contract)}); }); },
+  projEdit(id) { const p = projOf(id); formModal('工事編集 ' + p.no, PROJ_FIELDS, p, o => { if (o.end < o.start) return err('完工予定日は着工予定日以降にしてください'); if (Number(o.contract) < projBilled(p)) return err('契約金額が請求済額を下回っています'); Object.assign(p, o, {contract: Number(o.contract)}); syncDealDates(p); }); },
   ecSend(id) { const p = projOf(id); p.ec = '送付済'; p.ecSent = today(); save(); render(); toast('電子契約サービスへ契約書を送付しました(デモ)'); },
   ecSign(id) { const p = projOf(id); p.ec = '締結済'; p.ecSigned = today(); save(); render(); toast('締結済に更新しました(デモ)'); },
   /* --- 工程会議 --- */
