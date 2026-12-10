@@ -129,6 +129,19 @@ tr.drill-total td{font-weight:700;background:#f6f7f4}
 .gcard .gc-grip{position:absolute;right:10px;bottom:6px;color:var(--muted);font-size:11px}
 .gantt .gr.drop-day{background:rgba(201,90,43,.06)}
 .gantt .drop-col{position:absolute;top:0;bottom:0;background:rgba(201,90,43,.25);border-left:2px solid var(--accent);pointer-events:none;z-index:3}
+.gantt .gleave{position:absolute;bottom:2px;height:12px;line-height:12px;font-size:9px;text-align:center;color:#fff;background:#c9a227;border-radius:2px;z-index:2;pointer-events:auto}
+.wk-pick{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.wk-pick label{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:6px;padding:5px 10px;background:#fff;cursor:pointer}.wk-pick input{width:auto}
+.btnlike{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:6px 11px;background:#fff;cursor:pointer;font-size:13px}
+.cal-y{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.cal-m{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px}.cal-mh{font-weight:700;margin-bottom:4px}
+.cal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:12px}
+.cal-g .cw{color:var(--muted);font-size:11px}.cal-g .cw.sun{color:#c0392b}.cal-g .cw.sat{color:#2f6fb0}
+.cal-g .cd{border:0;background:transparent;padding:4px 0;border-radius:4px;font-size:12px;cursor:pointer;color:var(--ink);margin:0;min-width:0}
+.cal-g .cd:hover{outline:1px solid var(--accent2)}
+.cal-g .cd.weekly{background:#e9e5df;color:#7a6f63}.cal-g .cd.national{background:#f7d9d4;color:#b0302a;font-weight:700}.cal-g .cd.company{background:#f6dcc4;color:#a0521c;font-weight:700}
+.cal-g .cd.work{outline:2px solid var(--accent2);outline-offset:-2px;color:var(--accent2);font-weight:700}.cal-g .cd.today{box-shadow:inset 0 -2px 0 var(--accent)}
+.cal-legend{display:inline-flex;gap:6px;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap}.cal-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-left:6px}
+.cal-legend i.weekly{background:#e9e5df}.cal-legend i.national{background:#f7d9d4}.cal-legend i.company{background:#f6dcc4}.cal-legend i.work{outline:2px solid var(--accent2);outline-offset:-2px}
 .gantt .gsec span{position:sticky;left:8px}
 .gantt .gempty{color:var(--muted);padding:0 10px;position:absolute;left:0;top:50%;transform:translateY(-50%);z-index:2;background:rgba(255,255,255,.8)}
 .alerts{list-style:none;padding:0;margin:0}
@@ -286,7 +299,7 @@ const PRESETS = [
 const BADGE = {'見込み':'b-blue','見積提出':'b-orange','受注':'b-green','失注':'b-gray','作成中':'b-gray','提出済':'b-orange','不採用':'b-gray',
   '未送付':'b-red','送付済':'b-yellow','締結済':'b-green','未登録':'b-red','登録済':'b-yellow','運搬終了':'b-blue','最終処分完了':'b-green',
   'A':'b-green','B':'b-yellow','C':'b-gray','施工中':'b-orange','着工前':'b-blue','完工':'b-green','自社職長':'b-blue','協力業者':'b-yellow','未定':'b-red',
-  '管理者':'b-red','営業スタッフ':'b-orange','職長':'b-blue','作業員':'b-gray','事務スタッフ':'b-green','役員':'b-purple','有効':'b-green','停止':'b-gray','旧番号':'b-gray','未発行':'b-red','工程会議':'b-blue','案件':'b-orange','見積':'b-yellow','工事':'b-green','ログイン':'b-gray','設定':'b-purple','アカウント':'b-red'};
+  '管理者':'b-red','営業スタッフ':'b-orange','職長':'b-blue','作業員':'b-gray','事務スタッフ':'b-green','役員':'b-purple','有効':'b-green','停止':'b-gray','申請中':'b-yellow','承認':'b-green','却下':'b-red','取消':'b-gray','旧番号':'b-gray','未発行':'b-red','工程会議':'b-blue','案件':'b-orange','見積':'b-yellow','工事':'b-green','ログイン':'b-gray','設定':'b-purple','アカウント':'b-red'};
 
 /* ============ ユーティリティ ============ */
 const $ = s => document.querySelector(s);
@@ -312,6 +325,30 @@ function autoCat(name) {
   return 'その他';
 }
 
+/* ============ 会社カレンダー ============ */
+// 内閣府「国民の祝日について」https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html のCSV(syukujitsu.csv)より。最新データは holidays.json(GitHub Actionsで毎月自動更新)から読み込む
+const NATIONAL_SEED = {"2025-01-01":"元日","2025-01-13":"成人の日","2025-02-11":"建国記念の日","2025-02-23":"天皇誕生日","2025-02-24":"休日","2025-03-20":"春分の日","2025-04-29":"昭和の日","2025-05-03":"憲法記念日","2025-05-04":"みどりの日","2025-05-05":"こどもの日","2025-05-06":"休日","2025-07-21":"海の日","2025-08-11":"山の日","2025-09-15":"敬老の日","2025-09-23":"秋分の日","2025-10-13":"スポーツの日","2025-11-03":"文化の日","2025-11-23":"勤労感謝の日","2025-11-24":"休日","2026-01-01":"元日","2026-01-12":"成人の日","2026-02-11":"建国記念の日","2026-02-23":"天皇誕生日","2026-03-20":"春分の日","2026-04-29":"昭和の日","2026-05-03":"憲法記念日","2026-05-04":"みどりの日","2026-05-05":"こどもの日","2026-05-06":"休日","2026-07-20":"海の日","2026-08-11":"山の日","2026-09-21":"敬老の日","2026-09-22":"休日","2026-09-23":"秋分の日","2026-10-12":"スポーツの日","2026-11-03":"文化の日","2026-11-23":"勤労感謝の日","2027-01-01":"元日","2027-01-11":"成人の日","2027-02-11":"建国記念の日","2027-02-23":"天皇誕生日","2027-03-21":"春分の日","2027-03-22":"休日","2027-04-29":"昭和の日","2027-05-03":"憲法記念日","2027-05-04":"みどりの日","2027-05-05":"こどもの日","2027-07-19":"海の日","2027-08-11":"山の日","2027-09-20":"敬老の日","2027-09-23":"秋分の日","2027-10-11":"スポーツの日","2027-11-03":"文化の日","2027-11-23":"勤労感謝の日"};
+const HOLIDAY_JSON = 'holidays.json', CAO_PAGE = 'https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html', CAO_CSV = 'https://www8.cao.go.jp/chosei/shukujitsu/syukujitsu.csv';
+const WEEK = ['日', '月', '火', '水', '木', '金', '土'];
+const dow = s => new Date(s + 'T00:00:00').getDay();
+function offInfo(s) { // 会社の休日か?{off, name, kind}
+  const c = S.calendar;
+  if (c.work[s]) return {off: false, name: c.work[s], kind: 'work'};
+  if (c.off[s]) return {off: true, name: c.off[s], kind: 'company'};
+  if (c.useNational && c.national[s]) return {off: true, name: c.national[s], kind: 'national'};
+  if (c.weeklyOff.includes(dow(s))) return {off: true, name: '定休日(' + WEEK[dow(s)] + ')', kind: 'weekly'};
+  return {off: false, name: c.national[s] ? c.national[s] + '(出勤)' : '', kind: ''};
+}
+const isOff = s => offInfo(s).off;
+function workdaysBetween(a, b) { // a〜b(両端含む)の稼働日数
+  if (!a || !b || b < a) return 0; let n = 0; for (let d = a, i = 0; d <= b && i < 4000; d = addDays(d, 1), i++) if (!isOff(d)) n++; return n;
+}
+function endFromStart(s, wd) { // 着工日sから稼働日wd日目(会社の休日を除く)=完工日
+  if (!s) return s; if (!wd || wd < 1) return s; let d = s, n = isOff(s) ? 0 : 1, i = 0;
+  while (n < wd && i++ < 4000) { d = addDays(d, 1); if (!isOff(d)) n++; } return d;
+}
+const projWd = p => Math.max(1, workdaysBetween(p.start, p.end)); // 見積時の工期(稼働日数)
+
 /* ============ サンプルデータ(すべて架空) ============ */
 function sample() {
   const it = (cat, name, unit, qty, price) => ({cat, name, unit, qty, price});
@@ -328,8 +365,8 @@ function sample() {
       {id:'u3', loginId:'takahashi', name:'高橋', role:'営業スタッフ', branch:'T', active:true, created:'2026-07-01', pw:'demo1234'},
       {id:'u4', loginId:'ito', name:'伊藤', role:'営業スタッフ', branch:'A', active:true, created:'2026-07-01', pw:'demo1234'},
       {id:'u5', loginId:'nakamura', name:'中村', role:'営業スタッフ', branch:'A', active:true, created:'2026-07-01', pw:'demo1234'},
-      {id:'u6', loginId:'kobayashi', name:'小林', role:'職長', branch:'A', active:true, created:'2026-07-01', pw:'demo1234'},
-      {id:'u7', loginId:'kato', name:'加藤', role:'職長', branch:'A', active:true, created:'2026-07-01', pw:'demo1234'},
+      {id:'u6', loginId:'kobayashi', name:'小林', role:'職長', branch:'A', active:true, created:'2026-07-01', pw:'demo1234', managerId:'u1'},
+      {id:'u7', loginId:'kato', name:'加藤', role:'職長', branch:'A', active:true, created:'2026-07-01', pw:'demo1234', managerId:'u1'},
       {id:'u8', loginId:'kimura', name:'木村', role:'作業員', branch:'A', active:true, created:'2026-07-01', pw:'demo1234'},
       {id:'u9', loginId:'sasaki', name:'佐々木', role:'事務スタッフ', branch:'A', active:true, created:'2026-07-01', pw:'demo1234'},
       {id:'u10', loginId:'mori', name:'森 役員', role:'役員', branch:'A', active:true, created:'2026-07-01', pw:'demo1234'}
@@ -358,6 +395,14 @@ function sample() {
       {id:'e6', dealId:'d8', no:'T2611002-01', ver:1, branch:'T', createdAt:'2026-11-08', issued:'2026-11-12', validDays:30, expenseRate:8, status:'失注', createdBy:'高橋', items:[it('仮設工事','養生','式',1,60000),it('解体工事','内装解体','㎡',200,4000),it('産廃処分','産廃処分(混合廃棄物)','㎥',30,18000)]}
     ],
     drafts: {},
+    leaves: [
+      {id:'lv1', userId:'u6', userName:'小林', from:'2026-12-24', to:'2026-12-24', kind:'全日', days:1, reason:'私用', status:'申請中', appliedAt:'2026-12-08', approver:'', decidedAt:'', comment:''},
+      {id:'lv2', userId:'u2', userName:'鈴木', from:'2026-12-25', to:'2026-12-25', kind:'午後半休', days:0.5, reason:'通院', status:'申請中', appliedAt:'2026-12-09', approver:'', decidedAt:'', comment:''},
+      {id:'lv3', userId:'u7', userName:'加藤', from:'2026-11-27', to:'2026-11-27', kind:'全日', days:1, reason:'家族行事', status:'承認', appliedAt:'2026-11-20', approver:'山田 管理', decidedAt:'2026-11-21', comment:''}
+    ],
+    calendar: {weeklyOff: [0], useNational: true,
+      off: {'2026-12-29':'年末年始休暇','2026-12-30':'年末年始休暇','2026-12-31':'年末年始休暇','2027-01-02':'年末年始休暇','2027-01-03':'年末年始休暇','2027-01-04':'年末年始休暇'},
+      work: {}, national: NATIONAL_SEED, nationalMeta: {source: '内蔵データ(内閣府「国民の祝日」CSVより 2025〜2027年)', fetchedAt: '', checkedAt: ''}},
     logs: [
       {id:'l1', at:'2026-10-01 10:05', user:'小林', role:'職長', target:'工程会議', ref:'A2154', action:'変更', changes:[{label:'施工担当区分', before:'', after:'自社職長'}, {label:'施工担当', before:'', after:'小林'}, {label:'確定着工日', before:'', after:'2026-10-05'}, {label:'確定完工日', before:'', after:'2026-11-10'}]},
       {id:'l2', at:'2026-10-03 16:40', user:'小林', role:'職長', target:'工程会議', ref:'A2154', action:'変更', changes:[{label:'確定着工日', before:'2026-10-05', after:'2026-10-06'}, {label:'工程メモ', before:'', after:'雨天で着工を1日順延'}]},
@@ -419,6 +464,12 @@ function normalize() {
   if (!S.settings.numbering) S.settings.numbering = base.settings.numbering;
   if (!S.branches.length) S.branches = base.branches;
   S.estimates.forEach(e => e.items.forEach(i => { if (!CATS.includes(i.cat)) i.cat = autoCat(i.name); }));
+  const c = S.calendar; if (!Array.isArray(c.weeklyOff)) c.weeklyOff = base.calendar.weeklyOff; if (typeof c.useNational !== 'boolean') c.useNational = true;
+  for (const k of ['off', 'work', 'national', 'nationalMeta']) if (!c[k] || typeof c[k] !== 'object') c[k] = base.calendar[k];
+  for (const [k, v] of Object.entries(NATIONAL_SEED)) if (!c.national[k]) c.national[k] = v; // 内蔵データで足りない分を補う
+  if (!S.settings.sampleLeave) { S.settings.sampleLeave = true; // 有給休暇・所属長のサンプル(既存データにも一度だけ)
+    if (!S.leaves.length) S.leaves = base.leaves.filter(l => S.users.some(u => u.id === l.userId));
+    for (const id of ['u6', 'u7']) { const u = S.users.find(x => x.id === id); if (u && u.managerId === undefined && S.users.some(x => x.id === 'u1')) u.managerId = 'u1'; } }
   // 2026-12 追加サンプル(工程会議のドラッグ用・施工担当未定の工事2件)。以前のデモデータを使っている場合に一度だけ追加する
   if (!S.settings.sample202612) {
     S.settings.sample202612 = true;
@@ -429,6 +480,7 @@ function normalize() {
     }
   }
 }
+function autoHolidays() { try { if (/^https?:/.test(location.protocol) && S.calendar.nationalMeta.checkedAt !== today()) act.calFetch(true); } catch (e) {} }
 function load() { try { const raw = localStorage.getItem(KEY); S = raw ? JSON.parse(raw) : sample(); } catch (e) { S = sample(); } normalize(); }
 function save() {
   if (SNAP) { try { recordDiff(); } catch (e) { console.error(e); } snap(); }
@@ -449,7 +501,8 @@ const LOG_CFG = {
   payments: {name: '出来高支払', ref: y => { const o = S.orders.find(x => x.id === y.orderId) || {}; return `${projOf(o.projectId).no || ''} ${o.no || ''}`; }, fields: {date: '支払日', cumRate: '累計出来高(%)', amount: '支払額(税抜)'}, fmt: {amount: v => yen(v)}},
   manifests: {name: 'マニフェスト', ref: m => `${projOf(m.projectId).no || ''} ${m.waste}`, fields: {date: '交付日', waste: '廃棄物の種類', qty: '数量', unit: '単位', subId: '収集運搬業者', method: '方式', mfNo: 'マニフェスト番号', status: '状態'}, fmt: {subId: v => subOf(v).name}},
   subs: {name: '協力業者', ref: x => x.name, fields: {name: '業者名', trade: '業種', contact: '連絡先'}},
-  users: {name: 'アカウント', ref: u => `${u.name}(${u.loginId})`, fields: {name: '氏名', loginId: 'ログインID', role: '職種カテゴリ', branch: '所属支店', active: '状態', hash: 'パスワード'}, fmt: {hash: () => '(非表示)', active: v => v === false ? '停止' : '有効', branch: v => branchOf(v).name}},
+  leaves: {name: '有給休暇', ref: l => `${l.userName} ${l.from}${l.to !== l.from ? '〜' + l.to : ''}`, fields: {userName: '取得者', from: '開始日', to: '終了日', kind: '区分', days: '日数', reason: '理由', status: '状態', approver: '承認者', comment: 'コメント'}},
+  users: {name: 'アカウント', ref: u => `${u.name}(${u.loginId})`, fields: {name: '氏名', loginId: 'ログインID', role: '職種カテゴリ', branch: '所属支店', managerId: '所属長', active: '状態', hash: 'パスワード'}, fmt: {managerId: v => userById(v).name || '', hash: () => '(非表示)', active: v => v === false ? '停止' : '有効', branch: v => branchOf(v).name}},
   branches: {name: '支店', key: 'code', ref: b => `${b.code} ${b.name}`, fields: {name: '支店名', addr: '住所', tel: '電話'}}
 };
 let SNAP = null;
@@ -543,6 +596,7 @@ const projStage = p => (p.actualEnd && p.actualEnd <= today()) ? '完工' : (p.a
 const projDone = p => projStage(p) === '完工';
 /* 出来高:今回額 = 契約(発注)額 × 累計出来高率 − 既請求(既払)額 */
 const progressAmount = (base, cumRate, done) => Math.round(base * cumRate / 100) - done;
+const userById = id => S.users.find(u => u.id === id) || {};
 const usersByRole = r => S.users.filter(u => u.active && u.role === r).map(u => u.name);
 
 /* 工事Noリンク(クリックで案件照会) */
@@ -657,9 +711,9 @@ function ganttWindow() {
   return {from: ymd(a), to: ymd(b), days};
 }
 // 工期:確定日があれば確定日、なければ見積時の予定日
-const projSpan = p => { // 着工日だけ確定・完工日未確定のときは、見積時の工期日数から完工見込みを出す(予定日は書き換えない)
+const projSpan = p => { // 着工日だけ確定・完工日未確定のときは、見積時の稼働日数(会社の休日を除く)から完工見込みを出す(予定日は書き換えない)
   const s = p.actualStart || p.start;
-  const e = p.actualEnd || (p.actualStart && p.start && p.end ? addDays(p.actualStart, dayDiff(p.end, p.start)) : p.end || s);
+  const e = p.actualEnd || (p.actualStart && p.start && p.end ? endFromStart(p.actualStart, projWd(p)) : p.end || s);
   return {s, e: e < s ? s : e, fixed: !!p.actualStart, endFixed: !!p.actualEnd}; };
 function ganttLanes(items) { // 重なる工事は段を分ける
   const lanes = []; items.sort((a, b) => a.s.localeCompare(b.s)).forEach(it => { let i = lanes.findIndex(l => l[l.length - 1].e < it.s); if (i < 0) { lanes.push([]); i = lanes.length - 1; } lanes[i].push(it); }); return lanes;
@@ -676,15 +730,17 @@ function vGantt(where) {
     const label = ganttMode === 'project' ? `${p.crewName || '施工担当 未定'}` : `${p.no} ${d.title}`;
     const tip = `${p.no} ${d.title}\n施工担当:${p.crewType ? p.crewType + ' ' : ''}${p.crewName || '未定'}\n${it.fixed ? '確定' : '予定'}:${it.s} 〜 ${it.e}${p.actualStart && !p.actualEnd ? '(完工日は予定)' : ''}\n状況:${projStage(p)}`;
     return `<div class="gbar${cls}" style="left:${a * cw + 1}px;width:${(b - a + 1) * cw - 2}px;top:${top}px;background-color:${GANTT_COLOR[p.crewType || '']}" title="${esc(tip)}" data-pid="${p.id}" onclick="ganttClick('${p.dealId}')">${esc(label)}${it.e <= W.to ? '<span class="gh-r" title="ドラッグで完工日を変更"></span>' : ''}</div>`; };
-  const bg = W.days.map((d, i) => { const we = d.getDay() === 0 || d.getDay() === 6, ms = i > 0 && d.getDate() === 1; return we || ms ? `<div class="gcell${we ? ' we' : ''}${ms ? ' ms' : ''}" style="left:${i * cw}px;width:${cw}px"></div>` : ''; }).join('')
+  const bg = W.days.map((d, i) => { const we = isOff(ymd(d)), ms = i > 0 && d.getDate() === 1; return we || ms ? `<div class="gcell${we ? ' we' : ''}${ms ? ' ms' : ''}" style="left:${i * cw}px;width:${cw}px"></div>` : ''; }).join('')
     + (td >= W.from && td <= W.to ? `<div class="today" style="left:${idx(td) * cw + cw / 2 - 1}px"></div>` : '');
+  const leaveMarks = key => { const c = crewParse(key || ''); if (c.type !== '自社職長' || !c.name) return '';
+    return S.leaves.filter(l => l.status === '承認' && l.userName === c.name && l.to >= W.from && l.from <= W.to).flatMap(l => { const out = []; for (let x = l.from; x <= l.to; x = addDays(x, 1)) if (x >= W.from && x <= W.to && !isOff(x)) out.push(`<div class="gleave" style="left:${idx(x) * cw}px;width:${cw}px" title="${esc(c.name)} 有給休暇(${esc(l.kind)})">休</div>`); return out; }).join(''); };
   const row = (labelHtml, lanes, emptyMsg, dropKey) => { const h = Math.max(42, lanes.length * 24 + 10), top0 = Math.round((h - Math.max(1, lanes.length) * 24) / 2) + 2;
-    return `<div class="gl" style="height:${h}px">${labelHtml}</div><div class="gr" ${dropKey !== undefined ? `data-crew="${esc(dropKey)}"` : ''} style="height:${h}px;width:${n * cw}px">${bg}${lanes.length ? lanes.map((l, k) => l.map(it => bar(it, top0 + k * 24)).join('')).join('') : `<div class="gempty">${emptyMsg}</div>`}</div>`; };
+    return `<div class="gl" style="height:${h}px">${labelHtml}</div><div class="gr" ${dropKey !== undefined ? `data-crew="${esc(dropKey)}"` : ''} style="height:${h}px;width:${n * cw}px">${bg}${leaveMarks(dropKey)}${lanes.length ? lanes.map((l, k) => l.map(it => bar(it, top0 + k * 24)).join('')).join('') : `<div class="gempty">${emptyMsg}</div>`}</div>`; };
   // 見出し(月・日)
   const months = []; W.days.forEach((d, i) => { const k = d.getFullYear() + '/' + (d.getMonth() + 1); if (!months.length || months[months.length - 1].k !== k) months.push({k, i, c: 0, m: d.getMonth() + 1, y: d.getFullYear()}); months[months.length - 1].c++; });
   const head = `<div class="gl" style="grid-row:span 2;background:#f6f7f4"><b>${ganttMode === 'crew' ? '自社職人(職長)' : ganttMode === 'all' ? '施工担当(全数)' : '工事'}</b></div>`
     + `<div style="display:flex;width:${n * cw}px">${months.map(m => `<div class="gm" style="width:${m.c * cw}px;box-sizing:border-box">${m.y}年${m.m}月</div>`).join('')}</div>`
-    + `<div style="display:flex;width:${n * cw}px">${W.days.map(d => { const ds = ymd(d), we = d.getDay() === 0 || d.getDay() === 6; return `<div class="gd${we ? ' we' : ''}${ds === td ? ' td' : ''}" style="width:${cw}px">${d.getDate()}<br>${'日月火水木金土'[d.getDay()]}</div>`; }).join('')}</div>`;
+    + `<div style="display:flex;width:${n * cw}px">${W.days.map(d => { const ds = ymd(d), oi = offInfo(ds), we = oi.off; return `<div class="gd${we ? ' we' : ''}${ds === td ? ' td' : ''}" style="width:${cw}px" title="${esc(oi.name)}">${d.getDate()}<br>${'日月火水木金土'[d.getDay()]}</div>`; }).join('')}</div>`;
   let body = '';
   const ckey = (t, nm) => t && nm ? `${t}:${nm}` : '';
   const undRow = list => row(`<b style="color:var(--ng)">施工担当 未定</b><span class="sub">${list.length ? `工程会議で決定 ${list.length}件` : 'ここへ移すと担当を外す'}</span>`, ganttLanes(list), list.length ? '' : '担当を外す工事はここへドラッグ', '');
@@ -712,10 +768,10 @@ function vGantt(where) {
   return `<div class="gantt-head"><h3>${where === 'schedule' ? '工程ガントチャート(ドラッグで担当・着工日・完工日を変更)' : '工程ガントチャート'}</h3><div class="toolbar" style="margin:0">
     <div class="seg">${seg('crew', ganttMode, '自社職人別', 'ganttMode')}${seg('project', ganttMode, '工事別', 'ganttMode')}${seg('all', ganttMode, '全数', 'ganttMode')}</div>
     <div class="seg">${seg('prev', ganttRange, '先月', 'ganttRange')}${seg('cur', ganttRange, '当月', 'ganttRange')}${seg('next', ganttRange, '次月', 'ganttRange')}${seg('both', ganttRange, '当月+次月', 'ganttRange')}</div></div></div>
-  <div class="legend"><span><i style="background:var(--accent2)"></i>自社職長</span><span><i style="background:#d9895e"></i>協力業者</span><span><i style="background:#8a928d"></i>施工担当 未定</span><span>着工日が未確定の工事は下のカード</span><span><i style="background:var(--accent);width:2px"></i>今日</span></div>
+  <div class="legend"><span><i style="background:var(--accent2)"></i>自社職長</span><span><i style="background:#d9895e"></i>協力業者</span><span><i style="background:#8a928d"></i>施工担当 未定</span><span>着工日が未確定の工事は下のカード</span><span><i style="background:#e9e5df"></i>会社の休日(設定>会社カレンダー)</span><span><i style="background:#c9a227"></i>有給(承認済)</span><span><i style="background:var(--accent);width:2px"></i>今日</span></div>
   <div class="gantt-wrap"><div class="gantt" data-cw="${cw}" data-from="${W.from}" data-n="${n}" style="grid-template-columns:${LW}px ${n * cw}px">${head}${body}</div></div>
   ${ganttCards()}
-  <p class="muted">※ガントチャートには着工日が確定している工事だけを表示します(施工担当が未定でも着工日が確定していれば表示)。着工日が未確定の工事はチャート下のカードに並びます。表示期間(${W.from.slice(0, 4)}年${+W.from.slice(5, 7)}月${W.from.slice(0, 7) === W.to.slice(0, 7) ? '' : `〜${+W.to.slice(5, 7)}月`})にかかる工事のうち、その期間に施工中・着工前だった工事と、その期間中に完工した工事を表示します。表示期間より前に完工した工事は表示しません(表示月を切り替えると対象も切り替わります)。工期は工程会議で確定した着工日・完工日を優先し、未確定の場合は見積時の予定日で表示します。バーをクリックすると案件照会を開きます。${ganttMode === 'crew' ? '自社職人別は施工担当が「自社職長」の工事を職長ごとに表示します(協力業者の工事は全数・工事別で確認できます)。' : ganttMode === 'all' ? '全数は自社職長・協力業者・未定のすべての工事を担当ごとに表示します。' : ''}<br><b>バーを${ganttMode !== 'project' ? `上下(別の${ganttMode === 'all' ? '職長・協力業者' : '職長'}・「施工担当 未定」の行)へドラッグすると施工担当を、` : ''}左右へドラッグすると着工日(工期の日数はそのまま)を、バーの右端のつまみをドラッグすると完工日を変更できます</b>(スマートフォンはバーを長押ししてから動かします)。日付を動かしたときは、保存前に「予定日」か「確定日」かを選びます。変更は変更履歴に記録されます。</p>`;
+  <p class="muted">※ガントチャートには着工日が確定している工事だけを表示します(施工担当が未定でも着工日が確定していれば表示)。着工日が未確定の工事はチャート下のカードに並びます。表示期間(${W.from.slice(0, 4)}年${+W.from.slice(5, 7)}月${W.from.slice(0, 7) === W.to.slice(0, 7) ? '' : `〜${+W.to.slice(5, 7)}月`})にかかる工事のうち、その期間に施工中・着工前だった工事と、その期間中に完工した工事を表示します。表示期間より前に完工した工事は表示しません(表示月を切り替えると対象も切り替わります)。工期は会社カレンダーの休日を除いた稼働日数で計算します。工程会議で確定した着工日・完工日を優先し、未確定の場合は見積時の予定日で表示します。バーをクリックすると案件照会を開きます。${ganttMode === 'crew' ? '自社職人別は施工担当が「自社職長」の工事を職長ごとに表示します(協力業者の工事は全数・工事別で確認できます)。' : ganttMode === 'all' ? '全数は自社職長・協力業者・未定のすべての工事を担当ごとに表示します。' : ''}<br><b>バーを${ganttMode !== 'project' ? `上下(別の${ganttMode === 'all' ? '職長・協力業者' : '職長'}・「施工担当 未定」の行)へドラッグすると施工担当を、` : ''}左右へドラッグすると着工日(稼働日数はそのまま)を、バーの右端のつまみをドラッグすると完工日を変更できます</b>(スマートフォンはバーを長押ししてから動かします)。日付を動かしたときは、保存前に「予定日」か「確定日」かを選びます。変更は変更履歴に記録されます。</p>`;
 }
 /* ガントチャート:バーをドラッグして施工担当(職長)を変更。マウスは押して動かす、タッチは長押し(0.35秒)で開始 */
 let ganttDrag = null, ganttJustDragged = false;
@@ -723,12 +779,12 @@ function ganttClick(dealId) { if (ganttJustDragged) return; openDetail(dealId); 
 function ganttCards() {
   const list = S.projects.filter(p => !p.actualStart && !projDone(p)).sort((a, b) => (a.start || '9999').localeCompare(b.start || '9999'));
   const td = today();
-  const card = p => { const d = dealOf(p.dealId), dur = p.start && p.end ? dayDiff(p.end, p.start) + 1 : 0, left = p.start ? dayDiff(p.start, td) : null;
+  const card = p => { const d = dealOf(p.dealId), dur = p.start && p.end ? projWd(p) : 0, left = p.start ? dayDiff(p.start, td) : null;
     return `<div class="gcard" data-pid="${p.id}" style="border-left-color:${GANTT_COLOR[p.crewType || '']}" onclick="ganttClick('${p.dealId}')" title="ガントチャートの行へドラッグすると着工日を確定できます">
       <div class="gc-top"><b>${esc(p.no)}</b>${left === null ? badge('予定未定') : left < 0 ? `<span class="badge b-red">予定日超過 ${-left}日</span>` : `<span class="badge b-gray">着工予定まで ${left}日</span>`}</div>
       <div class="gc-title">${esc(d.title)}</div>
       <div class="gc-sub">${esc(d.customer)} / ${esc(d.team)}</div>
-      <div class="gc-row"><span>着工予定</span><b>${p.start ? esc(p.start.slice(5).replace('-', '/')) : '—'}${p.end ? ' 〜 ' + esc(p.end.slice(5).replace('-', '/')) : ''}</b>${dur ? `<span class="muted">(${dur}日)</span>` : ''}</div>
+      <div class="gc-row"><span>着工予定</span><b>${p.start ? esc(p.start.slice(5).replace('-', '/')) : '—'}${p.end ? ' 〜 ' + esc(p.end.slice(5).replace('-', '/')) : ''}</b>${dur ? `<span class="muted">(稼働${dur}日)</span>` : ''}</div>
       <div class="gc-row"><span>施工担当</span>${p.crewName ? `${badge(p.crewType)} ${esc(p.crewName)}` : badge('未定')}</div>
       <div class="gc-grip">⠿ ドラッグ</div></div>`; };
   return `<div class="gcards-head"><h4>着工日 未確定の工事(${list.length}件)</h4><span class="muted">カードをチャートの行へドラッグすると、その行の担当・落とした日付を着工日として、工程の保存画面が開きます(スマートフォンは長押ししてから動かします)。</span></div>
@@ -807,20 +863,21 @@ function ganttChange(pid, key, dx, opt) { // key: undefined=担当は変えな�
   opt = opt || {};
   const p = projOf(pid), d = dealOf(p.dealId), curKey = p.crewName ? `${p.crewType || '自社職長'}:${p.crewName}` : '';
   const crewChg = key !== undefined && key !== curKey;
-  const sp = projSpan(p), dur = sp.s && sp.e ? dayDiff(sp.e, sp.s) : 0;
-  const ns = opt.start || addDays(sp.s, dx || 0), ne = addDays(ns, dur); dx = sp.s ? dayDiff(ns, sp.s) : 0;
+  const sp = projSpan(p), wd = sp.s && sp.e ? Math.max(1, workdaysBetween(sp.s, sp.e)) : 1; // 工期は稼働日数(会社の休日を除く)で保つ
+  const ns = opt.start || addDays(sp.s, dx || 0), ne = endFromStart(ns, wd); dx = sp.s ? dayDiff(ns, sp.s) : 0;
   const dateChg = !!dx || !!opt.fromCard;
   if (!crewChg && !dateChg) return;
   const to = crewParse(crewChg ? key : curKey), cur = crewLabel(curKey), name = crewChg ? crewLabel(key) : undefined, who = to.name;
   const clash = who ? S.projects.filter(x => x.id !== p.id && x.crewType === to.type && x.crewName === who && !projDone(x)).filter(x => { const o = projSpan(x); return o.s && o.s <= ne && o.e >= ns; }) : [];
-  const planDur = p.start && p.end ? dayDiff(p.end, p.start) : dur;
+  const planWd = p.start && p.end ? projWd(p) : wd, nsOff = offInfo(ns);
   const html = `<p style="margin-top:0"><b>${esc(p.no)} ${esc(d.title)}</b> ${opt.fromCard ? 'をガントチャートに載せます。着工日を確定すると、チャートにバーとして表示されます。' : 'の工程を変更します。'}</p>
     ${crewChg ? `<div class="preview" style="font-size:15px">施工担当:${esc(cur)} → <b>${esc(key ? name : '未定(担当を外す)')}</b></div>` : ''}
-    ${dateChg ? `<div class="preview" style="font-size:15px;margin-top:8px">着工日:${esc(sp.s || '未定')}${p.actualStart ? '(確定)' : '(予定)'} → <b>${esc(ns)}</b>${sp.s ? `(${dx > 0 ? '+' : dx < 0 ? '' : '±'}${dx}日)` : ''}<br>完工日:${esc(sp.e || '未定')} → <b>${esc(ne)}</b>(工期の日数はそのまま)</div>
+    ${dateChg ? `<div class="preview" style="font-size:15px;margin-top:8px">着工日:${esc(sp.s || '未定')}${p.actualStart ? '(確定)' : '(予定)'} → <b>${esc(ns)}</b>${sp.s ? `(${dx > 0 ? '+' : dx < 0 ? '' : '±'}${dx}日)` : ''}<br>完工日:${esc(sp.e || '未定')} → <b>${esc(ne)}</b>(稼働 ${wd}日はそのまま。会社の休日を除いて計算)</div>
+      ${nsOff.off ? `<p class="warnbar" style="margin-top:8px">着工日 ${esc(ns)} は会社の休日(${esc(nsOff.name)})です。</p>` : ''}
       <p style="margin:14px 0 6px"><b>この着工日をどちらとして保存しますか? *</b></p>
       <div class="kind-pick">
         <button type="button" data-kind="plan" onclick="ganttPickKind(this)"><b>着工予定日</b><span>見積時の予定日(着工予定日・完工予定日)を変更します。工程会議でまだ確定していない段階の調整に。</span></button>
-        <button type="button" data-kind="fix" onclick="ganttPickKind(this)"><b>着工確定日</b><span>工程会議で確定した着工日として登録します。${p.actualEnd ? '確定完工日も同じ日数だけずらします。' : '完工日は未確定のまま(見積時の工期日数から完工見込みを表示します)。完工日は後からバー右端のつまみで確定できます。'}会議日は本日になります。</span></button>
+        <button type="button" data-kind="fix" onclick="ganttPickKind(this)"><b>着工確定日</b><span>工程会議で確定した着工日として登録します。${p.actualEnd ? '確定完工日も同じ日数だけずらします。' : '完工日は未確定のまま(見積時の稼働日数から、会社の休日を除いて完工見込みを表示します)。完工日は後からバー右端のつまみで確定できます。'}会議日は本日になります。</span></button>
       </div>
       ${opt.fromCard ? '<p class="muted" style="margin:6px 0 0">※「着工予定日」を選ぶと予定日だけが変わり、工事はカードのまま残ります。</p>' : ''}
       ${p.actualStart ? '<p class="muted" style="margin:6px 0 0">※この工事は着工日が確定済みです。「着工予定日」を選ぶと予定日だけが変わり、チャートは確定日のまま表示されます。</p>' : ''}` : ''}
@@ -831,7 +888,7 @@ function ganttChange(pid, key, dx, opt) { // key: undefined=担当は変えな�
     if (dateChg) { const on = $('#modal-body .kind-pick button.on'); if (!on) { $('#modal-err').textContent = '「着工予定日」か「着工確定日」かを選んでください'; return false; } kind = on.dataset.kind; }
     const note = $('#ga-note').value.trim(), msgs = [];
     if (crewChg) { Object.assign(p, {crewType: to.type, crewName: to.name}); msgs.push(`担当 ${cur}→${name}`); }
-    if (kind === 'plan') { p.start = p.actualStart ? addDays(p.start || sp.s, dx) : ns; p.end = addDays(p.start, planDur); msgs.push(`着工予定日 ${p.start}`); }
+    if (kind === 'plan') { p.start = p.actualStart ? addDays(p.start || sp.s, dx) : ns; p.end = endFromStart(p.start, planWd); msgs.push(`着工予定日 ${p.start}`); }
     if (kind === 'fix') { p.actualStart = ns; if (p.actualEnd) { p.actualEnd = ne; msgs.push(`着工確定日 ${ns}・完工確定日 ${ne}`); } else msgs.push(`着工確定日 ${ns}(完工見込み ${ne})`); p.meetingDate = today(); }
     if (note) p.scheduleNote = (p.scheduleNote ? p.scheduleNote + '\n' : '') + `${today()} ${msgs.join('、')}:${note}`;
     toast(`${p.no}:${msgs.join('、')} に変更しました`);
@@ -842,7 +899,8 @@ function ganttChangeEnd(pid, dx) { // バー右端のドラッグ:完工日だ�
   if (!dx) return;
   const p = projOf(pid), d = dealOf(p.dealId), sp = projSpan(p), ne = addDays(sp.e, dx), canFix = !!p.actualStart;
   const html = `<p style="margin-top:0"><b>${esc(p.no)} ${esc(d.title)}</b> の完工日を変更します。</p>
-    <div class="preview" style="font-size:15px">完工日:${esc(sp.e)} → <b>${esc(ne)}</b>(${dx > 0 ? '+' : ''}${dx}日)<br>着工日:${esc(sp.s)}(変更なし)/ 工期 ${dayDiff(sp.e, sp.s) + 1}日 → <b>${dayDiff(ne, sp.s) + 1}日</b></div>
+    <div class="preview" style="font-size:15px">完工日:${esc(sp.e)} → <b>${esc(ne)}</b>(${dx > 0 ? '+' : ''}${dx}日)<br>着工日:${esc(sp.s)}(変更なし)/ 稼働日数 ${workdaysBetween(sp.s, sp.e)}日 → <b>${workdaysBetween(sp.s, ne)}日</b>(暦日 ${dayDiff(ne, sp.s) + 1}日)</div>
+    ${isOff(ne) ? `<p class="warnbar" style="margin-top:8px">完工日 ${esc(ne)} は会社の休日(${esc(offInfo(ne).name)})です。</p>` : ''}
     <p style="margin:14px 0 6px"><b>この完工日をどちらとして保存しますか? *</b></p>
     <div class="kind-pick">
       <button type="button" data-kind="plan" data-what="完工" onclick="ganttPickKind(this)"><b>完工予定日</b><span>見積時の予定日(完工予定日)を変更します。工程会議でまだ確定していない段階の調整に。</span></button>
@@ -912,13 +970,13 @@ function vDrill() {
   } else {
     const own = S.projects.filter(p => p.crewType === '自社職長' && p.crewName);
     const names = [...new Set([...usersByRole('職長'), ...own.map(p => p.crewName)])];
-    const days = p => { const sp = projSpan(p); if (!sp.s) return 0; const a = sp.s > R.from ? sp.s : R.from, b = sp.e < R.to ? sp.e : R.to; return b >= a ? dayDiff(b, a) + 1 : 0; };
+    const days = p => { const sp = projSpan(p); if (!sp.s) return 0; const a = sp.s > R.from ? sp.s : R.from, b = sp.e < R.to ? sp.e : R.to; return b >= a ? workdaysBetween(a, b) : 0; };
     const inPer = p => drillPeriod === 'all' || days(p) > 0;
     const calc = nm => { const ps = own.filter(p => p.crewName === nm && inPer(p)).sort((a, b) => (projSpan(a).s || '').localeCompare(projSpan(b).s || ''));
       const sum = f => ps.reduce((a, p) => a + f(p), 0);
       return {nm, ps, st: k => ps.filter(p => projStage(p) === k).length, contract: sum(p => p.contract), prog: sum(p => Math.round(p.contract * projCum(p) / 100)), billed: sum(projBilled), gross: sum(p => p.contract - projOrdered(p)), days: sum(days)}; };
     const list = names.map(calc), T = k => list.reduce((a, r) => a + (typeof r[k] === 'function' ? 0 : r[k]), 0);
-    head = '<th>職長</th><th class="num">担当工事</th><th class="num">施工中 / 着工前 / 完工</th><th class="num">延べ工期日数</th><th class="num">契約金額(税抜)</th><th class="num">出来高(累計)</th><th class="num">請求済</th><th class="num">粗利見込</th><th class="num">粗利率</th>';
+    head = '<th>職長</th><th class="num">担当工事</th><th class="num">施工中 / 着工前 / 完工</th><th class="num">延べ稼働日数</th><th class="num">契約金額(税抜)</th><th class="num">出来高(累計)</th><th class="num">請求済</th><th class="num">粗利見込</th><th class="num">粗利率</th>';
     rows = list.map(r => { const k = 'f:' + r.nm, op = drillOpen === k;
       const sub = op ? `<tr class="drill-sub"><td colspan="9"><div class="drill-list">
         <div class="drill-item drill-head"><span>工事</span><span>状況</span><span>工期</span><span class="r">契約金額・出来高</span><span class="r">請求済・粗利見込</span></div>
@@ -926,7 +984,7 @@ function vDrill() {
         </div></td></tr>` : '';
       return `<tr class="drill-row${op ? ' open' : ''}" onclick="drillToggle('${esc(k)}')"><td><b>${esc(r.nm)}</b></td><td class="num">${r.ps.length}件</td><td class="num">${r.st('施工中')} / ${r.st('着工前')} / ${r.st('完工')}</td><td class="num">${r.days}日</td><td class="num">${yen(r.contract)}</td><td class="num">${yen(r.prog)}<span class="sub">${pct(r.prog, r.contract)}</span></td><td class="num">${yen(r.billed)}</td><td class="num">${yen(r.gross)}</td><td class="num">${pct(r.gross, r.contract)}</td></tr>${sub}`; }).join('');
     foot = `<tr class="drill-total"><td>合計</td><td class="num">${list.reduce((a, r) => a + r.ps.length, 0)}件</td><td class="num">${['施工中', '着工前', '完工'].map(k => list.reduce((a, r) => a + r.st(k), 0)).join(' / ')}</td><td class="num">${T('days')}日</td><td class="num">${yen(T('contract'))}</td><td class="num">${yen(T('prog'))}</td><td class="num">${yen(T('billed'))}</td><td class="num">${yen(T('gross'))}</td><td class="num">${pct(T('gross'), T('contract'))}</td></tr>`;
-    note = `※施工担当が「自社職長」の工事が対象です。期間を選ぶと、工期(確定日優先・未確定は予定日)が期間に1日でもかかる工事を集計します。延べ工期日数=期間内の工期の日数の合計、出来高(累計)=契約金額×累計出来高率。`;
+    note = `※施工担当が「自社職長」の工事が対象です。期間を選ぶと、工期(確定日優先・未確定は予定日)が期間に1日でもかかる工事を集計します。延べ稼働日数=期間内の工期のうち会社の休日を除いた日数の合計、出来高(累計)=契約金額×累計出来高率。`;
   }
   const seg = (v, cur, l, fn) => `<button class="${v === cur ? 'on' : ''}" onclick="${fn}='${v}';drillOpen='';render()">${l}</button>`;
   return `<div class="drill-tabs"><h3>実績ドリルダウン(${R.label})</h3><div class="toolbar" style="margin:0">
@@ -967,6 +1025,7 @@ function vDash() {
   S.projects.filter(p => projCum(p) < 100 && projStage(p) === '施工中' && !S.invoices.some(i => i.projectId === p.id && i.date.startsWith(ym))).forEach(p => al.push(`${badge('施工中')} 今月の出来高請求が未作成:${t(p)}(累計 ${projCum(p)}%)`));
   S.projects.filter(p => !p.actualStart && p.start && p.start <= addDays(today(), 14)).forEach(p => al.push(`${badge('着工前')} 着工日が未確定(着工予定 ${esc(p.start)}${p.start < today() ? '・予定日超過' : '・2週間以内'}):${t(p)}`));
   S.projects.filter(p => projStage(p) === '施工中' && (p.actualEnd || p.end) < today()).forEach(p => al.push(`${badge('施工中')} ${p.actualEnd ? '確定' : ''}完工日(${esc(p.actualEnd || p.end)})を過ぎています。工程会議で確定完工日を見直してください:${t(p)}`));
+  myPendingApprovals().forEach(l => al.push(`${badge('申請中')} 有給休暇の承認待ち:<a onclick="go('leaves')">${esc(l.userName)} ${esc(l.from)}${l.to !== l.from ? '〜' + esc(l.to) : ''}(${esc(l.kind)}・${l.days}日)</a>`));
   S.projects.filter(p => !projDone(p) && !p.crewName).forEach(p => al.push(`${badge('未定')} 施工担当が未定:${t(p)}`));
   S.deals.filter(d => d.status === '見込み' && !activeEsts(d.id).length).forEach(d => al.push(`${badge('見込み')} 見積未作成:${noLink(d)} ${esc(d.customer)}(確度 ${esc(d.prob)})`));
   S.estimates.filter(e => !e.trashed && e.status === '作成中' && dealOpen(dealOf(e.dealId))).forEach(e => al.push(`${badge('未発行')} 見積が未発行:${estLink(e)} ${esc(dealOf(e.dealId).customer)}`));
@@ -1299,8 +1358,8 @@ function vAccounts() {
   const list = [...S.users].sort((a, b) => ROLES.indexOf(a.role) - ROLES.indexOf(b.role) || a.loginId.localeCompare(b.loginId));
   return `<h2>アカウント</h2><p class="lead">システムを利用するアカウントを登録・管理します。職種カテゴリは権限設定に使います。現在設定済みの権限は「変更履歴の閲覧(管理者・役員のみ)」です。その他の画面は全職種が利用できます。</p>
   <div class="toolbar"><button class="primary" onclick="act.userNew()">+ アカウントを登録</button><span class="muted">${S.users.filter(u => u.active).length}名が有効</span></div>
-  <div class="tablewrap"><table><thead><tr><th>氏名</th><th>ログインID</th><th>職種カテゴリ</th><th>所属支店</th><th>状態</th><th>登録日</th><th>操作</th></tr></thead><tbody>
-  ${list.map(u => `<tr><td><b>${esc(u.name)}</b>${ME && u.id === ME.id ? ' <span class="muted">(ログイン中)</span>' : ''}</td><td>${esc(u.loginId)}</td><td>${badge(u.role)}</td><td>${esc(branchOf(u.branch).name)}</td><td>${badge(u.active ? '有効' : '停止')}</td><td>${esc(u.created || '')}</td>
+  <div class="tablewrap"><table><thead><tr><th>氏名</th><th>ログインID</th><th>職種カテゴリ</th><th>所属支店</th><th>所属長</th><th>状態</th><th>登録日</th><th>操作</th></tr></thead><tbody>
+  ${list.map(u => `<tr><td><b>${esc(u.name)}</b>${ME && u.id === ME.id ? ' <span class="muted">(ログイン中)</span>' : ''}</td><td>${esc(u.loginId)}</td><td>${badge(u.role)}</td><td>${esc(branchOf(u.branch).name)}</td><td>${u.managerId ? esc(userById(u.managerId).name || '') : '<span class="muted">未設定(役員が承認)</span>'}</td><td>${badge(u.active ? '有効' : '停止')}</td><td>${esc(u.created || '')}</td>
     <td><div class="ops"><button class="small" onclick="act.userEdit('${u.id}')">編集</button><button class="small" onclick="act.userPw('${u.id}')">パスワード再設定</button></div></td></tr>`).join('')}
   </tbody></table></div>
   <h3>職種カテゴリと権限</h3>
@@ -1311,6 +1370,7 @@ function vAccounts() {
 const userFields = (isNew) => [
   {k:'name', l:'氏名', req:1}, {k:'loginId', l:'ログインID(半角英数字)', req:1, dis: !isNew},
   {k:'role', l:'職種カテゴリ', t:'select', o:ROLES}, {k:'branch', l:'所属支店', t:'select', o:S.branches.map(b => [b.code, b.name])},
+  {k:'managerId', l:'所属長(有給休暇の承認者。未設定なら役員全員が承認可)', t:'select', o:[['', '(未設定)'], ...S.users.filter(u => u.active).map(u => [u.id, `${u.name}(${u.role})`])]},
   ...(isNew ? [{k:'pw', l:'初期パスワード(8文字以上)', t:'password', req:1}] : [{k:'active', l:'状態', t:'select', o:[['1', '有効'], ['0', '停止']]}])
 ];
 function checkLoginId(id, exceptId) {
@@ -1319,12 +1379,93 @@ function checkLoginId(id, exceptId) {
   return '';
 }
 
+/* ============ 画面:有給休暇 ============ */
+const LEAVE_KINDS = ['全日', '午前半休', '午後半休'];
+const LEAVE_VIEW_ALL = ['管理者', '役員', '事務スタッフ'];
+function leaveApprovers(l) { // 所属長がいればその人、いなければ役員全員(本人は除く)
+  const u = userById(l.userId), m = u.managerId && userById(u.managerId);
+  if (m && m.active) return [m];
+  return S.users.filter(x => x.active && x.role === '役員' && x.id !== l.userId);
+}
+const canApprove = l => !!ME && l.status === '申請中' && l.userId !== ME.id && leaveApprovers(l).some(x => x.id === ME.id);
+const myPendingApprovals = () => S.leaves.filter(canApprove);
+let leaveYear = null;
+function parseHolidayCsv(txt) { const h = {};
+  txt.split(/\r?\n/).forEach(line => { const m = line.match(/^\s*(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})\s*,\s*"?([^",]+)"?/); if (m) h[`${m[1]}-${pad(+m[2], 2)}-${pad(+m[3], 2)}`] = m[4].trim(); }); return h; }
+function applyNational(h, meta, silent) {
+  const c = S.calendar, before = Object.keys(c.national).length, ys = Object.keys(h).map(k => k.slice(0, 4)).sort();
+  if (silent && JSON.stringify(c.national) === JSON.stringify(h)) { c.nationalMeta = {...meta}; save(); return; } // 変化なし:確認日だけ記録
+  c.national = h; c.nationalMeta = meta;
+  addLog('会社カレンダー', '国民の祝日', '更新', [{label: '祝日データ', before: before + '件', after: `${Object.keys(h).length}件(${ys[0]}〜${ys[ys.length - 1]}年)`}]); save(); render();
+  if (!silent) toast(`国民の祝日を更新しました(${ys[0]}〜${ys[ys.length - 1]}年・${Object.keys(h).length}件)`);
+}
+function vLeaves() {
+  const y = leaveYear || today().slice(0, 4), inY = l => l.from.slice(0, 4) === y || l.to.slice(0, 4) === y;
+  const all = LEAVE_VIEW_ALL.includes(ME.role), pend = myPendingApprovals();
+  const row = (l, ops) => `<tr><td><b>${esc(l.userName)}</b></td><td>${esc(l.from)}${l.to !== l.from ? ' 〜 ' + esc(l.to) : ''}</td><td>${esc(l.kind)}</td><td class="num">${l.days}日</td><td class="wrap">${esc(l.reason || '')}</td><td>${badge(l.status)}</td>
+    <td class="wrap">${l.approver ? esc(l.approver) + `<span class="sub">${esc(l.decidedAt)}</span>` : `<span class="muted">${esc(leaveApprovers(l).map(x => x.name).join('・') || '承認者なし')}</span>`}${l.comment ? `<span class="sub">${esc(l.comment)}</span>` : ''}</td><td><div class="ops">${ops || ''}</div></td></tr>`;
+  const head = '<thead><tr><th>取得者</th><th>日付</th><th>区分</th><th class="num">日数</th><th>理由</th><th>状態</th><th>承認者</th><th>操作</th></tr></thead>';
+  const mine = S.leaves.filter(l => l.userId === ME.id && inY(l)).sort((a, b) => b.from.localeCompare(a.from));
+  const used = uid => S.leaves.filter(l => l.userId === uid && l.status === '承認' && inY(l)).reduce((a, l) => a + l.days, 0);
+  const reqd = uid => S.leaves.filter(l => l.userId === uid && l.status === '申請中' && inY(l)).reduce((a, l) => a + l.days, 0);
+  const years = [...new Set([today().slice(0, 4), ...S.leaves.map(l => l.from.slice(0, 4))])].sort().reverse();
+  return `<h2>有給休暇</h2><p class="lead">有給休暇の申請と承認を行います。承認者は申請者の「所属長」です(所属長が未設定のスタッフは、役員全員が承認できます)。所属長はアカウント画面で設定します。日数は会社カレンダーの休日を除いて数えます。</p>
+  <div class="toolbar"><button class="primary" onclick="act.leaveNew()">+ 有給休暇を申請</button><select onchange="leaveYear=this.value;render()">${years.map(v => `<option value="${v}" ${v === y ? 'selected' : ''}>${v}年</option>`).join('')}</select>
+    <span class="muted">${esc(ME.name)} さんの${y}年:取得済 ${used(ME.id)}日 / 申請中 ${reqd(ME.id)}日</span></div>
+  <h3>承認待ち(あなたが承認できる申請:${pend.length}件)</h3>
+  <div class="tablewrap"><table>${head}<tbody>${pend.map(l => row(l, `<button class="small primary" onclick="act.leaveDecide('${l.id}','承認')">承認</button><button class="small danger" onclick="act.leaveDecide('${l.id}','却下')">却下</button>`)).join('') || '<tr><td colspan="8" class="empty">承認待ちの申請はありません</td></tr>'}</tbody></table></div>
+  <h3>自分の申請(${y}年)</h3>
+  <div class="tablewrap"><table>${head}<tbody>${mine.map(l => row(l, l.status === '申請中' ? `<button class="small" onclick="act.leaveCancel('${l.id}')">取り消す</button>` : '')).join('') || '<tr><td colspan="8" class="empty">申請はありません</td></tr>'}</tbody></table></div>
+  ${all ? `<h3>全員の取得状況(${y}年)</h3>
+  <div class="tablewrap"><table><thead><tr><th>氏名</th><th>職種</th><th>所属長(承認者)</th><th class="num">取得済</th><th class="num">申請中</th><th>取得日</th></tr></thead><tbody>
+  ${S.users.filter(u => u.active).map(u => `<tr><td><b>${esc(u.name)}</b></td><td>${badge(u.role)}</td><td>${u.managerId ? esc(userById(u.managerId).name || '') : '<span class="muted">役員全員</span>'}</td><td class="num">${used(u.id)}日</td><td class="num">${reqd(u.id)}日</td>
+    <td class="wrap">${S.leaves.filter(l => l.userId === u.id && inY(l) && (l.status === '承認' || l.status === '申請中')).sort((a, b) => a.from.localeCompare(b.from)).map(l => `${esc(l.from.slice(5).replace('-', '/'))}${l.to !== l.from ? '〜' + esc(l.to.slice(5).replace('-', '/')) : ''}${l.kind !== '全日' ? '(' + esc(l.kind) + ')' : ''}${l.status === '申請中' ? '<span class="muted">[申請中]</span>' : ''}`).join('、') || '<span class="muted">—</span>'}</td></tr>`).join('')}
+  </tbody></table></div>
+  <h3>全員の申請一覧(${y}年)</h3>
+  <div class="tablewrap"><table>${head}<tbody>${S.leaves.filter(inY).sort((a, b) => b.from.localeCompare(a.from)).map(l => row(l, canApprove(l) ? `<button class="small primary" onclick="act.leaveDecide('${l.id}','承認')">承認</button><button class="small danger" onclick="act.leaveDecide('${l.id}','却下')">却下</button>` : '')).join('') || '<tr><td colspan="8" class="empty">申請はありません</td></tr>'}</tbody></table></div>` : ''}
+  <p class="muted">※承認済みの職長の有給休暇は、ガントチャートの職長の行に「休」と表示されます。</p>`;
+}
+
 /* ============ 画面:設定 ============ */
+let calYear = null;
+function vCalendar() {
+  const c = S.calendar, y = Number(calYear || today().slice(0, 4)), meta = c.nationalMeta || {};
+  const ny = Object.keys(c.national).map(k => k.slice(0, 4)).sort(), from = y + '-01-01', to = y + '-12-31';
+  let offN = 0; for (let x = from; x <= to; x = addDays(x, 1)) if (isOff(x)) offN++;
+  const total = dayDiff(to, from) + 1;
+  const month = m => { const first = `${y}-${pad(m, 2)}-01`, last = ymd(new Date(y, m, 0)), cells = [];
+    for (let k = 0; k < dow(first); k++) cells.push('<span></span>');
+    for (let x = first; x <= last; x = addDays(x, 1)) { const oi = offInfo(x), cls = oi.kind === 'work' ? 'work' : oi.off ? oi.kind : '';
+      cells.push(`<button type="button" class="cd ${cls}${x === today() ? ' today' : ''}" title="${esc(x + (oi.name ? ' ' + oi.name : ''))}" onclick="act.calDay('${x}')">${+x.slice(8)}</button>`); }
+    return `<div class="cal-m"><div class="cal-mh">${m}月</div><div class="cal-g">${WEEK.map((w, i) => `<span class="cw${i === 0 ? ' sun' : i === 6 ? ' sat' : ''}">${w}</span>`).join('')}${cells.join('')}</div></div>`; };
+  const custom = Object.entries(c.off).filter(([k]) => k.startsWith(y + '-')).sort().map(([k, v]) => ['off', k, v]).concat(Object.entries(c.work).filter(([k]) => k.startsWith(y + '-')).map(([k, v]) => ['work', k, v])).sort((a, b) => a[1].localeCompare(b[1]));
+  return `<h3 id="calendar">会社カレンダー</h3>
+  <p class="muted" style="margin-top:0">工期(稼働日数)・完工日の計算、ガントチャートの休日表示、有給休暇の日数計算に使います。</p>
+  <div class="two"><div class="panel">
+    <b>定休日(曜日)</b><div class="wk-pick">${WEEK.map((w, i) => `<label><input type="checkbox" ${c.weeklyOff.includes(i) ? 'checked' : ''} onchange="act.calWeek(${i}, this.checked)"> ${w}</label>`).join('')}</div>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" style="width:auto" ${c.useNational ? 'checked' : ''} onchange="act.calNational(this.checked)"> <b>国民の祝日を会社の休日にする</b></label>
+    <p class="muted" style="margin:10px 0 4px">祝日データ:${esc(meta.source || '')}<br>収録 ${ny[0] || '—'}〜${ny[ny.length - 1] || '—'}年(${ny.length ? Object.keys(c.national).length : 0}件)${meta.fetchedAt ? ` / 内閣府データ取得日 ${esc(meta.fetchedAt)}` : ''}${meta.checkedAt ? ` / 最終確認 ${esc(meta.checkedAt)}` : ''}</p>
+    <div class="toolbar" style="margin:6px 0 0"><button class="small" onclick="act.calFetch()">最新の祝日データを取得</button><label class="small btnlike">内閣府のCSVを読み込む<input type="file" accept=".csv,text/csv" style="display:none" onchange="act.calCsv(this)"></label><a class="small" href="${CAO_PAGE}" target="_blank" rel="noopener">内閣府「国民の祝日について」</a></div>
+    <p class="muted" style="font-size:11px;margin:6px 0 0">※祝日データは内閣府が公開しているCSV(${CAO_CSV})を、GitHub Actions が毎月1日に自動で取得・変換して holidays.json に保存し、このシステムが1日1回読み込みます。</p>
+  </div><div class="panel">
+    <b>長期休暇・会社休日の登録</b>
+    <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:8px"><label class="fld"><span>開始日</span><input type="date" id="cal-from" value="${y}-12-29"></label><label class="fld"><span>終了日</span><input type="date" id="cal-to" value="${y + 1}-01-04"></label>
+    <label class="fld wide"><span>名称(下のカレンダーをクリックして休日にするときもこの名称を使います)</span><input id="cal-name" value="会社休日" autocomplete="off"></label></div>
+    <div class="toolbar" style="margin:6px 0 0"><button class="primary" onclick="act.calRange()">この期間を休日にする</button></div>
+    <p class="muted" style="margin:8px 0 0">カレンダーの日付をクリックすると、出勤日 ⇔ 休日 を切り替えられます(定休日や祝日をクリックすると「出勤日」になります)。</p>
+  </div></div>
+  <div class="toolbar" style="margin-top:12px"><button class="small" onclick="calYear=${y - 1};render()">← ${y - 1}年</button><b style="font-size:16px">${y}年</b><button class="small" onclick="calYear=${y + 1};render()">${y + 1}年 →</button>
+    <span class="muted">年間休日 ${offN}日 / 稼働日 ${total - offN}日</span>
+    <span class="cal-legend"><i class="weekly"></i>定休日 <i class="national"></i>国民の祝日 <i class="company"></i>会社休日 <i class="work"></i>出勤日(休日を変更)</span></div>
+  <div class="cal-y">${Array.from({length: 12}, (_, i) => month(i + 1)).join('')}</div>
+  <h4>${y}年の会社休日・出勤日の個別設定(${custom.length}件)</h4>
+  <div class="tablewrap"><table><thead><tr><th>日付</th><th>種類</th><th>名称</th><th></th></tr></thead><tbody>${custom.map(([t, k, v]) => `<tr><td>${esc(k)}(${WEEK[dow(k)]})</td><td>${t === 'off' ? '<span class="badge b-orange">会社休日</span>' : '<span class="badge b-green">出勤日</span>'}</td><td>${esc(v)}</td><td><button class="small" onclick="act.calClear('${k}')">解除</button></td></tr>`).join('') || '<tr><td colspan="4" class="empty">個別の設定はありません</td></tr>'}</tbody></table></div>`;
+}
 function vSettings() {
   const n = S.settings.numbering, pi = periodInfo(today()), used = seqUsed(pi);
   const lk = n.locked ? 'disabled' : '';
   const sampleNo = S.branches.map(b => b.code + pi.head + pad(used + 1, pi.digits)).join(' / ');
-  return `${numberingWarn()}<h2>設定</h2><p class="lead">支店記号と、工事No・見積番号の採番ルールを設定します。</p>
+  return `${numberingWarn()}<h2>設定</h2><p class="lead">支店記号、工事No・見積番号の採番ルール、会社カレンダー(休日)を設定します。</p>
   <div class="two"><div>
   <h3 style="margin-top:0">支店と支店記号</h3>
   <div class="toolbar"><button class="primary" onclick="act.branchNew()">+ 支店を追加</button></div>
@@ -1353,7 +1494,7 @@ function vSettings() {
     <tr><th>次の工事No(例)</th><td>${esc(sampleNo)}</td></tr>
   </tbody></table></div>
   <p class="muted">※支店が違っても連番は全社共通です(A2611001 の次は T2611002)。失注した番号は欠番のままとし、再利用しません。<br>※本番運用ではデータベース側で採番して、同時に複数人が見積を作っても重複しないようにします(デモではブラウザ内の保存領域を採番直前に読み直して重複を防いでいます)。</p>
-  </div></div>`;
+  </div></div>${vCalendar()}`;
 }
 
 /* ============ 画面:データ管理 ============ */
@@ -1664,14 +1805,67 @@ const act = {
   logout() { if (ME && SNAP) { addLog('ログイン', ME.loginId, 'ログアウト', []); save(); } ME = null; try { sessionStorage.removeItem(SKEY); } catch (e) {} render(); },
   userNew() { formModal('アカウントの登録', userFields(true), {role: '営業スタッフ', branch: 'A'}, async o => {
     const e = checkLoginId(o.loginId) || (String(o.pw).length < 8 ? 'パスワードは8文字以上にしてください' : ''); if (e) return err(e);
-    const u = {id: uid(), loginId: o.loginId, name: o.name, role: o.role, branch: o.branch, active: true, created: today()}; await setPw(u, String(o.pw)); S.users.push(u); toast('アカウントを登録しました'); }); },
+    const u = {id: uid(), loginId: o.loginId, name: o.name, role: o.role, branch: o.branch, managerId: o.managerId || '', active: true, created: today()}; await setPw(u, String(o.pw)); S.users.push(u); toast('アカウントを登録しました'); }); },
   userEdit(id) { const u = S.users.find(x => x.id === id); formModal('アカウントの編集', userFields(false), {...u, active: u.active ? '1' : '0'}, o => {
     const active = o.active === '1';
     if (ME && u.id === ME.id && !active) return err('ログイン中の自分のアカウントは停止できません');
     const adminsLeft = S.users.filter(x => x.active && x.role === '管理者' && x.id !== u.id).length;
     if (u.role === '管理者' && u.active && (o.role !== '管理者' || !active) && adminsLeft === 0) return err('有効な管理者が1人もいなくなるため変更できません');
-    Object.assign(u, {name: o.name, role: o.role, branch: o.branch, active}); }); },
+    if (o.managerId === u.id) return err('自分自身を所属長には設定できません');
+    Object.assign(u, {name: o.name, role: o.role, branch: o.branch, managerId: o.managerId || '', active}); }); },
   userPw(id) { const u = S.users.find(x => x.id === id); formModal('パスワード再設定:' + u.name, [{k:'pw', l:'新しいパスワード(8文字以上)', t:'password', req:1}], {}, async o => { if (String(o.pw).length < 8) return err('8文字以上にしてください'); await setPw(u, String(o.pw)); toast('パスワードを再設定しました'); }); },
+  /* --- 有給休暇 --- */
+  leaveNew() {
+    const html = `<div class="grid"><label class="fld"><span>開始日 *</span><input type="date" id="lv-from" value="${today()}"></label><label class="fld"><span>終了日 *</span><input type="date" id="lv-to" value="${today()}"></label>
+      <label class="fld"><span>区分 *</span><select id="lv-kind">${LEAVE_KINDS.map(k => `<option>${k}</option>`).join('')}</select></label>
+      <label class="fld"><span>承認者</span><input disabled value="${esc(leaveApprovers({userId: ME.id}).map(x => x.name).join('・') || '承認者がいません(所属長・役員を設定してください)')}"></label>
+      <label class="fld wide"><span>理由(任意)</span><input id="lv-reason" autocomplete="off" placeholder="例:私用"></label></div><div class="preview" id="lv-prev"></div>`;
+    const calc = () => { const f = $('#lv-from').value, t = $('#lv-to').value, k = $('#lv-kind').value; if (!f || !t || t < f) return {days: 0, msg: '終了日は開始日以降にしてください'};
+      if (k !== '全日' && f !== t) return {days: 0, msg: '半休は1日だけ申請できます(開始日と終了日を同じ日に)'};
+      const wd = workdaysBetween(f, t); const offs = []; for (let x = f; x <= t; x = addDays(x, 1)) if (isOff(x)) offs.push(x.slice(5).replace('-', '/') + ' ' + offInfo(x).name);
+      return {days: k === '全日' ? wd : (wd ? 0.5 : 0), msg: `取得日数:<b>${k === '全日' ? wd : (wd ? 0.5 : 0)}日</b>${offs.length ? `(会社の休日を除く:${esc(offs.join('、'))})` : ''}`}; };
+    openModal('有給休暇の申請', html, () => {
+      const c = calc(), f = $('#lv-from').value, t = $('#lv-to').value, k = $('#lv-kind').value;
+      if (!c.days) return err(c.days === 0 && f && t && t >= f ? '指定した期間はすべて会社の休日です' : c.msg.replace(/<[^>]+>/g, ''));
+      const dup = S.leaves.find(l => l.userId === ME.id && (l.status === '申請中' || l.status === '承認') && l.from <= t && l.to >= f);
+      if (dup) return err(`${dup.from}${dup.to !== dup.from ? '〜' + dup.to : ''} の申請と日付が重なっています`);
+      if (!leaveApprovers({userId: ME.id}).length) return err('承認者がいません。アカウント画面で所属長を設定するか、役員のアカウントを登録してください');
+      S.leaves.push({id: uid(), userId: ME.id, userName: ME.name, from: f, to: t, kind: k, days: c.days, reason: $('#lv-reason').value.trim(), status: '申請中', appliedAt: today(), approver: '', decidedAt: '', comment: ''});
+      toast('有給休暇を申請しました');
+    }, '申請する');
+    const upd = () => { $('#lv-prev').innerHTML = calc().msg; }; $('#modal-body').oninput = upd; $('#modal-body').onchange = upd; upd();
+  },
+  leaveDecide(id, st) { const l = S.leaves.find(x => x.id === id); if (!canApprove(l)) return toast('この申請を承認する権限がありません');
+    openModal(`有給休暇の${st}:${l.userName}`, `<p style="margin-top:0">${esc(l.userName)} さん / ${esc(l.from)}${l.to !== l.from ? ' 〜 ' + esc(l.to) : ''} / ${esc(l.kind)} / ${l.days}日${l.reason ? ' / 理由:' + esc(l.reason) : ''}</p>
+      <label class="fld"><span>コメント${st === '却下' ? ' *' : '(任意)'}</span><input id="lv-cm" autocomplete="off" placeholder="${st === '却下' ? '例:工程会議で12/24は人手が足りないため、別日でお願いします' : ''}"></label>`, () => {
+      const cm = $('#lv-cm').value.trim(); if (st === '却下' && !cm) return err('却下の理由を入力してください');
+      Object.assign(l, {status: st, approver: ME.name, decidedAt: today(), comment: cm}); toast(`${l.userName} さんの有給休暇を${st}しました`);
+    }, st === '承認' ? '承認する' : '却下する'); },
+  leaveCancel(id) { const l = S.leaves.find(x => x.id === id); if (!l || l.userId !== ME.id || l.status !== '申請中') return; if (!confirm('この申請を取り消しますか?')) return;
+    l.status = '取消'; save(); render(); toast('申請を取り消しました'); },
+  /* --- 会社カレンダー --- */
+  calWeek(d, on) { const c = S.calendar; c.weeklyOff = on ? [...new Set([...c.weeklyOff, d])].sort() : c.weeklyOff.filter(x => x !== d); addLog('会社カレンダー', '定休日', '変更', [{label: '定休日(曜日)', before: '', after: c.weeklyOff.map(x => WEEK[x]).join('・') || 'なし'}]); save(); render(); },
+  calNational(on) { S.calendar.useNational = on; addLog('会社カレンダー', '国民の祝日', '変更', [{label: '国民の祝日を会社の休日にする', before: on ? 'しない' : 'する', after: on ? 'する' : 'しない'}]); save(); render(); },
+  calDay(ds) { // カレンダーのクリック:休日⇔出勤日を切り替える
+    const c = S.calendar, nm = ($('#cal-name') && $('#cal-name').value.trim()) || '会社休日', before = offInfo(ds);
+    if (c.work[ds]) delete c.work[ds]; else if (c.off[ds]) delete c.off[ds];
+    else if (before.off) c.work[ds] = '出勤日'; else c.off[ds] = nm;
+    const after = offInfo(ds); addLog('会社カレンダー', ds, '変更', [{label: ds, before: before.off ? '休日(' + before.name + ')' : '出勤', after: after.off ? '休日(' + after.name + ')' : '出勤'}]); save(); render(); },
+  calRange() { const f = $('#cal-from').value, t = $('#cal-to').value, nm = $('#cal-name').value.trim() || '会社休日';
+    if (!f || !t || t < f) return toast('期間を正しく入力してください'); if (dayDiff(t, f) > 60) return toast('一度に登録できるのは61日までです');
+    for (let x = f; x <= t; x = addDays(x, 1)) { delete S.calendar.work[x]; S.calendar.off[x] = nm; }
+    addLog('会社カレンダー', `${f}〜${t}`, '登録', [{label: '会社休日', before: '', after: nm}]); save(); render(); toast(`${f}〜${t} を「${nm}」に設定しました`); },
+  calClear(ds) { delete S.calendar.off[ds]; delete S.calendar.work[ds]; addLog('会社カレンダー', ds, '削除', []); save(); render(); },
+  async calFetch(silent) { // holidays.json(内閣府CSVをGitHub Actionsで毎月変換したもの)を読み込む
+    try { const r = await fetch(HOLIDAY_JSON + '?t=' + Date.now(), {cache: 'no-store'}); if (!r.ok) throw new Error('HTTP ' + r.status);
+      const j = await r.json(); if (!j.holidays || !Object.keys(j.holidays).length) throw new Error('データが空です');
+      applyNational(j.holidays, {source: j.source || '内閣府「国民の祝日」CSV', fetchedAt: j.fetchedAt || '', checkedAt: today()}, silent);
+    } catch (e) { S.calendar.nationalMeta.checkedAt = today(); save(); if (!silent) toast('祝日データを取得できませんでした(' + e.message + ')。内閣府のCSVを直接読み込むこともできます'); } },
+  calCsv(input) { const f = input.files[0]; if (!f) return; const rd = new FileReader();
+    rd.onload = () => { let txt; try { txt = new TextDecoder('shift_jis').decode(rd.result); } catch (e) { txt = new TextDecoder().decode(rd.result); }
+      const h = parseHolidayCsv(txt); if (!Object.keys(h).length) return toast('祝日を読み取れませんでした。内閣府の syukujitsu.csv を選んでください');
+      applyNational(h, {source: '内閣府「国民の祝日」CSV(手動読込:' + f.name + ')', fetchedAt: today(), checkedAt: today()}); };
+    rd.readAsArrayBuffer(f); input.value = ''; },
   /* --- 設定 --- */
   branchNew() { formModal('支店の追加', [{k:'code', l:'支店記号(半角英大文字1〜2文字)', req:1}, {k:'name', l:'支店名', req:1}, {k:'addr', l:'住所', wide:1}, {k:'tel', l:'電話'}], {}, o => {
     const code = String(o.code).toUpperCase(); if (!/^[A-Z]{1,2}$/.test(code)) return err('支店記号は半角英大文字1〜2文字にしてください');
@@ -1777,6 +1971,7 @@ const act = {
       <label class="fld"><span id="s-name-l">施工担当名 *</span><span id="s-combo" style="display:flex;flex-direction:column"></span></label>
       <label class="fld"><span>確定着工日(工程会議で決定)</span><input type="date" id="s-as" value="${esc(p.actualStart || '')}"></label>
       <label class="fld"><span>確定完工日(工程会議で決定)</span><input type="date" id="s-ae" value="${esc(p.actualEnd || '')}"></label>
+      <div class="fld wide"><span>完工日の自動計算(会社の休日を除く)</span><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input type="number" id="s-wd" min="1" style="width:110px" value="${p.actualStart && p.actualEnd ? workdaysBetween(p.actualStart, p.actualEnd) : p.start && p.end ? projWd(p) : ''}"><span>稼働日</span><button type="button" class="small" onclick="if(!$('#s-as').value){$('#modal-err').textContent='先に確定着工日を入れてください';return;}$('#s-ae').value=endFromStart($('#s-as').value, Number($('#s-wd').value)||1);$('#modal-body').oninput()">確定着工日から完工日を計算</button><span class="muted">見積時の稼働日数:${p.start && p.end ? projWd(p) + '日' : '—'}</span></div></div>
       <label class="fld wide"><span>工程メモ(決定事項・注意点)</span><textarea id="s-note" rows="3">${esc(p.scheduleNote || '')}</textarea></label>
     </div><div class="preview" id="s-prev"></div>`;
     openModal('工程会議:' + p.no + ' ' + d.title, html, () => {
@@ -1801,7 +1996,9 @@ const act = {
       const as = $('#s-as').value, ae = $('#s-ae').value, m = [];
       if (as && p.start) { const x = dayDiff(as, p.start); m.push(`着工:予定より${x > 0 ? x + '日遅れ' : x < 0 ? -x + '日早い' : '予定どおり'}`); }
       if (ae && p.end) { const x = dayDiff(ae, p.end); m.push(`完工:予定より${x > 0 ? x + '日遅れ' : x < 0 ? -x + '日早い' : '予定どおり'}`); }
-      if (as && ae) m.push(`実工期 ${dayDiff(ae, as) + 1}日間(予定 ${p.start && p.end ? dayDiff(p.end, p.start) + 1 + '日間' : '—'})`);
+      if (as && ae) m.push(`実工期 稼働 ${workdaysBetween(as, ae)}日(暦日 ${dayDiff(ae, as) + 1}日)/ 予定 ${p.start && p.end ? `稼働 ${projWd(p)}日(暦日 ${dayDiff(p.end, p.start) + 1}日)` : '—'}`);
+      if (as && isOff(as)) m.push(`<span style="color:var(--ng)">確定着工日は会社の休日(${esc(offInfo(as).name)})です</span>`);
+      if (ae && isOff(ae)) m.push(`<span style="color:var(--ng)">確定完工日は会社の休日(${esc(offInfo(ae).name)})です</span>`);
       $('#s-prev').innerHTML = m.join('<br>');
     };
     $('#s-type').onchange = () => { $('#s-name').value = ''; upd(); };
@@ -1892,7 +2089,7 @@ function download(name, text, type) { const a = document.createElement('a'); a.h
 function downloadCsv(name, rows) { const csv = rows.map(r => r.map(v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(',')).join('\r\n'); download(name, '﻿' + csv, 'text/csv'); }
 
 /* ============ 画面切替 ============ */
-const VIEWS = {dashboard:['ダッシュボード', vDash], deals:['見込み客・案件', vDeals], estimates:['見積', vEstimates], projects:['受注工事・電子契約', vProjects], schedule:['工程会議', vSchedule], billing:['出来高請求', vBilling], subs:['協力業者・支払', vSubs], manifests:['マニフェスト', vManifests],
+const VIEWS = {dashboard:['ダッシュボード', vDash], deals:['見込み客・案件', vDeals], estimates:['見積', vEstimates], projects:['受注工事・電子契約', vProjects], schedule:['工程会議', vSchedule], billing:['出来高請求', vBilling], subs:['協力業者・支払', vSubs], manifests:['マニフェスト', vManifests], leaves:['有給休暇', vLeaves],
   '-1':null, trash:['ごみ箱', vTrash], logs:['変更履歴', vLogs], accounts:['アカウント', vAccounts], settings:['設定', vSettings], data:['データ管理', vData]};
 let view = 'dashboard';
 function parseHash() { const h = decodeURIComponent(location.hash.slice(1)); if (h.startsWith('detail/')) { detailId = h.slice(7); return 'detail'; } return (h in VIEWS && VIEWS[h]) ? h : 'dashboard'; }
@@ -1900,7 +2097,7 @@ function go(v) { if (location.hash.slice(1) !== v) location.hash = v; else { vie
 function render() {
   if (!ME) { renderLogin(); return; }
   $('#login').classList.remove('open'); $('.app').style.display = ''; $('nav').classList.remove('open');
-  $('#nav').innerHTML = Object.entries(VIEWS).filter(([k]) => k !== 'logs' || canSeeLogs()).map(([k, v]) => v ? `<a class="${k === view ? 'active' : ''}" onclick="go('${k}')">${v[0]}${k === 'trash' && S.estimates.some(e => e.trashed) ? ` <span class="badge b-gray">${S.estimates.filter(e => e.trashed).length}</span>` : ''}</a>` : '<div class="sep"></div>').join('');
+  $('#nav').innerHTML = Object.entries(VIEWS).filter(([k]) => k !== 'logs' || canSeeLogs()).map(([k, v]) => v ? `<a class="${k === view ? 'active' : ''}" onclick="go('${k}')">${v[0]}${k === 'leaves' && myPendingApprovals().length ? ` <span class="badge b-red">${myPendingApprovals().length}</span>` : ''}${k === 'trash' && S.estimates.some(e => e.trashed) ? ` <span class="badge b-gray">${S.estimates.filter(e => e.trashed).length}</span>` : ''}</a>` : '<div class="sep"></div>').join('');
   $('#me').innerHTML = `<b>${esc(ME.name)}</b>${badge(ME.role)} <span class="muted" style="color:#9fb0a8">${esc(branchOf(ME.branch).name)}</span><br><button onclick="act.logout()">ログアウト</button>`;
   if (view === 'detail') { $('#view').innerHTML = vDetail(); mobileLabels($('#view')); document.title = (dealOf(detailId).no || '案件照会') + ' | 解体工事 販売管理システム(デモ)'; return; }
   $('#view').innerHTML = VIEWS[view][1](); mobileLabels($('#view'));
@@ -1913,7 +2110,7 @@ window.addEventListener('storage', e => { if (e.key === KEY) { load(); snap(); i
   load(); await migratePw(); snap();
   let sid = null; try { sid = sessionStorage.getItem(SKEY); } catch (e) {}
   ME = S.users.find(u => u.id === sid && u.active) || null;
-  view = parseHash(); render();
+  view = parseHash(); render(); autoHolidays();
 })();
 </script>
 </body>
