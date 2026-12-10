@@ -119,7 +119,7 @@ tr.drill-sub>td{background:#fbfbf9;padding:6px 10px 12px 26px!important}
 .drill-head{font-size:11px;color:var(--muted);background:transparent;border:0;cursor:default;padding:0 10px}
 @media (max-width:760px){.drill-item{grid-template-columns:1fr 1fr}.drill-item .t{grid-column:1/-1;white-space:normal}.drill-head{display:none}}
 tr.drill-total td{font-weight:700;background:#f6f7f4}
-.gantt-ghost{position:fixed;z-index:1000;pointer-events:none;height:22px;line-height:22px;padding:0 8px;border-radius:4px;color:#fff;font-size:12px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.3);transform:translate(-50%,-130%)}
+.gantt-ghost{position:fixed;z-index:1000;pointer-events:none;height:22px;line-height:22px;padding:0 8px;border-radius:4px;color:#fff;font-size:12px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.3);transform:translate(-6px,-150%)}
 .gantt .gsec{grid-column:1/-1;background:#eef0ec;border-bottom:1px solid var(--line);padding:3px 8px;font-size:11px;font-weight:700;color:var(--muted)}
 .lockmsg{display:flex;gap:14px;align-items:flex-start}.lockicon{flex:none;width:34px;height:34px;border-radius:50%;background:var(--ng);color:#fff;font-weight:700;font-size:20px;display:flex;align-items:center;justify-content:center}
 .gcards-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:14px 0 8px}.gcards-head h4{margin:0;font-size:14px}.gcards-head .muted{font-size:12px}
@@ -133,6 +133,8 @@ tr.drill-total td{font-weight:700;background:#f6f7f4}
 .gcard .gc-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.gcard .gc-row>span:first-child{color:var(--muted);width:52px;flex:none}
 .gcard .gc-grip{position:absolute;right:10px;bottom:6px;color:var(--muted);font-size:11px}
 .gantt .gr.drop-day{background:rgba(201,90,43,.06)}
+.gantt .gshadow{position:absolute;top:3px;height:22px;border:2px dashed var(--accent);background:rgba(201,90,43,.16);border-radius:4px;z-index:4;pointer-events:none;font-size:11px;line-height:18px;color:var(--accent);font-weight:700;padding:0 4px;white-space:nowrap;box-sizing:border-box}
+.gantt .gshadow::before{content:'';position:absolute;left:-2px;top:-6px;bottom:-6px;border-left:2px solid var(--accent)}
 .gantt .drop-col{position:absolute;top:0;bottom:0;background:rgba(201,90,43,.25);border-left:2px solid var(--accent);pointer-events:none;z-index:3}
 .gantt .gleave{position:absolute;bottom:2px;height:12px;line-height:12px;font-size:9px;text-align:center;color:#fff;background:#c9a227;border-radius:2px;z-index:2;pointer-events:auto}
 .wk-pick{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.wk-pick label{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:6px;padding:5px 10px;background:#fff;cursor:pointer}.wk-pick input{width:auto}
@@ -852,7 +854,7 @@ function ganttCards() {
       <div class="gc-row"><span>着工予定</span><b>${p.start ? esc(p.start.slice(5).replace('-', '/')) : '—'}${p.end ? ' 〜 ' + esc(p.end.slice(5).replace('-', '/')) : ''}</b>${dur ? `<span class="muted">(稼働${dur}日)</span>` : ''}</div>
       <div class="gc-row"><span>施工担当</span>${p.crewName ? `${badge(p.crewType)} ${esc(p.crewName)}` : badge('未定')}</div>
       <div class="gc-grip">⠿ ドラッグ</div></div>`; };
-  return `<div class="gcards-head"><h4>着工日 未確定の工事(${list.length}件)</h4><span class="muted">カードをチャートの行へドラッグすると、その行の担当・落とした日付で保存画面が開きます。「着工予定日」で仮置き(工期が重なってもOK)→ スライドで調整 →「着工確定日」で確定、の順に進めます。仮置きのバーはここへドラッグするとカードに戻せます(スマートフォンは長押ししてから動かします)。</span></div>
+  return `<div class="gcards-head"><h4>着工日 未確定の工事(${list.length}件)</h4><span class="muted">カードをチャートの行へドラッグすると、落とした後のバーが点線で表示されます(点線の左端=着工日)。その行の担当・日付で保存画面が開きます。「着工予定日」で仮置き(工期が重なってもOK)→ スライドで調整 →「着工確定日」で確定、の順に進めます。仮置きのバーはここへドラッグするとカードに戻せます(スマートフォンは長押ししてから動かします)。</span></div>
   <div class="gcards">${list.map(card).join('') || '<div class="muted" style="padding:8px">着工日が未確定の工事はありません</div>'}</div>`;
 }
 function ganttRowAt(x, y) { const el = document.elementFromPoint(x, y); const r = el && el.closest('.gr[data-crew]'); return r || null; }
@@ -867,7 +869,7 @@ function ganttStart(e) {
   const touch = e.pointerType !== 'mouse';
   const src = bar.closest('.gr'), gt = bar.closest('.gantt');
   ganttDrag = {bar, pid: bar.dataset.pid, x0: e.clientX, y0: e.clientY, active: false, touch, row: null, ghost: null, timer: null, dx: 0,
-    cw: Number(gt && gt.dataset.cw) || 22, srcCrew: src && src.dataset.crew !== undefined ? src.dataset.crew : undefined, wrap: bar.closest('.gantt-wrap'), scroll0: 0};
+    cw: Number(gt && gt.dataset.cw) || 22, srcCrew: src && src.dataset.crew !== undefined ? src.dataset.crew : undefined, srcRow: src, wrap: bar.closest('.gantt-wrap'), scroll0: 0};
   ganttDrag.scroll0 = ganttDrag.wrap ? ganttDrag.wrap.scrollLeft : 0;
   ganttDrag.end = !!e.target.closest('.gh-r'); ganttDrag.w0 = bar.offsetWidth; // 右端のつまみ:完工日だけを動かす
   if (touch) ganttDrag.timer = setTimeout(() => { if (ganttDrag) ganttActivate(ganttDrag.x0, ganttDrag.y0); }, 350);
@@ -878,6 +880,15 @@ function ganttActivate(x, y) {
   document.body.appendChild(gh); g.ghost = gh; ganttMoveGhost(x, y);
   if (navigator.vibrate) try { navigator.vibrate(15); } catch (e) {}
 }
+function ganttShadow(g, row, s, e) { // ドラッグ中、落とした後のバーの位置・長さを行の中に表示(左端=着工日)
+  if (g.shadow) { g.shadow.remove(); g.shadow = null; } if (!row || !s) return;
+  const gt = row.closest('.gantt'), from = gt.dataset.from, n = Number(gt.dataset.n), cw = Number(gt.dataset.cw);
+  const a = dayDiff(s, from), b = dayDiff(e || s, from); if (b < 0 || a > n - 1) return;
+  const md = v => +v.slice(5, 7) + '/' + +v.slice(8, 10), el = document.createElement('div'); el.className = 'gshadow';
+  el.style.left = Math.max(0, a) * cw + 'px'; el.style.width = (Math.min(n - 1, b) - Math.max(0, a) + 1) * cw + 'px'; el.textContent = `${md(s)}〜${md(e || s)}`;
+  row.appendChild(el); g.shadow = el;
+}
+const ganttWd = p => { const sp = projSpan(p); return sp.s && sp.e ? Math.max(1, workdaysBetween(sp.s, sp.e)) : 1; };
 function ganttMoveGhost(x, y) {
   const g = ganttDrag; g.ghost.style.left = x + 'px'; g.ghost.style.top = y + 'px';
   if (g.card) { // カード:落とす先の行と日付(列)を探す
@@ -886,9 +897,9 @@ function ganttMoveGhost(x, y) {
     if (g.col) { g.col.remove(); g.col = null; } g.day = null;
     const p = projOf(g.pid), md = v => v ? +v.slice(5, 7) + '/' + +v.slice(8, 10) : '';
     if (r) { const rc = r.getBoundingClientRect(), i = Math.max(0, Math.min(g.n - 1, Math.floor((x - rc.left) / g.cw)));
-      g.day = addDays(g.from, i); const c = document.createElement('div'); c.className = 'drop-col'; c.style.left = i * g.cw + 'px'; c.style.width = g.cw + 'px'; r.appendChild(c); g.col = c;
-      const to = r.dataset.crew; g.ghost.textContent = `${p.no} 着工 ${md(g.day)}${to !== undefined ? ' / ' + crewLabel(to) : ''}`; }
-    else g.ghost.textContent = `${p.no} ${dealOf(p.dealId).title} — チャートの行へ`;
+      g.day = addDays(g.from, i); const ne = endFromStart(g.day, ganttWd(p)); ganttShadow(g, r, g.day, ne);
+      const to = r.dataset.crew; g.ghost.textContent = `${p.no} 着工 ${md(g.day)} 〜 完工 ${md(ne)}${to !== undefined ? ' / ' + crewLabel(to) : ''}`; }
+    else { ganttShadow(g, null); g.ghost.textContent = `${p.no} ${dealOf(p.dealId).title} — チャートの行へ`; }
     const w = g.wrap; if (w) { const b = w.getBoundingClientRect(); if (y > b.top && y < b.bottom) { if (x > b.right - 30) w.scrollLeft += 12; else if (x < b.left + 30) w.scrollLeft -= 12; } }
     return;
   }
@@ -904,11 +915,14 @@ function ganttMoveGhost(x, y) {
   }
   const el2 = document.elementFromPoint(x, y), tray = !!(el2 && el2.closest('.gcards, .gcards-head')) && !!p.placed && !p.actualStart;
   if (tray !== !!g.tray) { g.tray = tray; const t = $('.gcards'); if (t) t.classList.toggle('tray-on', tray); }
-  if (tray) { g.ghost.textContent = `${p.no} 仮置きを解除してカードに戻す`; return; }
+  if (tray) { ganttShadow(g, null); g.ghost.textContent = `${p.no} 仮置きを解除してカードに戻す`; return; }
+  const tgtRow = g.row || g.srcRow;
   if (p.actualStart) { // 着工日確定:日付は動かさず、担当の付け替えだけ受け付ける(横方向のずれは無視)
-    if (to !== undefined && to !== g.srcCrew) { g.ghost.textContent = `${p.no} → ${crewLabel(to)}(着工日 ${md(sp.s)} は確定のまま)`; return; }
+    if (to !== undefined && to !== g.srcCrew) { ganttShadow(g, tgtRow, sp.s, sp.e); g.ghost.textContent = `${p.no} → ${crewLabel(to)}(着工日 ${md(sp.s)} は確定のまま)`; return; }
+    ganttShadow(g, null);
     if (g.dx) { g.ghost.textContent = `🔒 ${p.no} 着工日は確定済みのため、スライドでは動かせません`; return; } }
-  g.ghost.textContent = `${p.no} 着工 ${md(addDays(sp.s, g.dx))}〜完工 ${md(addDays(sp.e, g.dx))}${g.dx ? `(${g.dx > 0 ? '+' : ''}${g.dx}日)` : ''}${to !== undefined && to !== g.srcCrew ? ' → ' + crewLabel(to) : ''}`;
+  const ns = addDays(sp.s, g.dx), ne = endFromStart(ns, ganttWd(p)); ganttShadow(g, tgtRow, ns, ne);
+  g.ghost.textContent = `${p.no} 着工 ${md(ns)}〜完工 ${md(ne)}${g.dx ? `(${g.dx > 0 ? '+' : ''}${g.dx}日)` : ''}${to !== undefined && to !== g.srcCrew ? ' → ' + crewLabel(to) : ''}`;
 }
 function ganttMove(e) {
   const g = ganttDrag; if (!g) return;
@@ -919,7 +933,7 @@ function ganttMove(e) {
 function ganttEnd(e) {
   const g = ganttDrag; if (!g) return; clearTimeout(g.timer); ganttDrag = null;
   if (!g.active) return;
-  g.bar.classList.remove('dragging', 'resizing'); if (g.ghost) g.ghost.remove(); if (g.row) g.row.classList.remove('drop-on'); if (g.col) g.col.remove();
+  g.bar.classList.remove('dragging', 'resizing'); if (g.ghost) g.ghost.remove(); if (g.row) g.row.classList.remove('drop-on'); if (g.col) g.col.remove(); if (g.shadow) g.shadow.remove();
   if (g.end) { g.bar.style.width = g.w0 + 'px'; }
   ganttJustDragged = true; setTimeout(() => { ganttJustDragged = false; }, 50);
   if (e.type === 'pointercancel') return;
