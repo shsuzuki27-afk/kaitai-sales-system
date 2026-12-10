@@ -63,7 +63,7 @@ tr.sel td{background:#fdf3ec}
 .bar-row{display:grid;grid-template-columns:110px 1fr 120px;gap:8px;align-items:center;margin:6px 0;font-size:12px}
 .bar-track{background:#eef0ec;border-radius:4px;height:16px;overflow:hidden}
 .bar{height:100%;border-radius:4px}
-.legend{font-size:11px;color:var(--muted);display:flex;gap:14px;margin-bottom:6px}
+.legend{font-size:11px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 14px;margin-bottom:6px}.legend>span{white-space:nowrap}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 .vbars{display:flex;align-items:flex-end;gap:10px;height:150px;padding-top:10px}
 .vbar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11px;color:var(--muted)}
@@ -93,6 +93,10 @@ tr.sel td{background:#fdf3ec}
 .gantt .gbar.drag{cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .gantt .gr.drop-on{background:rgba(47,93,80,.12);outline:2px dashed var(--accent2);outline-offset:-2px}
 .gantt .gbar.dragging{opacity:.35}
+.gantt .gbar.endplan::after{content:'';position:absolute;right:0;top:0;bottom:0;width:min(35%,44px);background:repeating-linear-gradient(45deg,rgba(255,255,255,.5) 0 3px,transparent 3px 7px);pointer-events:none}
+.gantt .gbar.plan{outline:1.5px dashed rgba(0,0,0,.35);outline-offset:-1.5px}
+.gantt .gbar.clash{box-shadow:0 0 0 2px var(--ng)!important}
+.gcards.tray-on{outline:2px dashed var(--accent2);outline-offset:4px;border-radius:8px;background:rgba(47,93,80,.06)}
 .gantt .gh-r{position:absolute;top:0;right:0;bottom:0;width:9px;cursor:ew-resize;background:linear-gradient(90deg,transparent 3px,rgba(255,255,255,.75) 3px 5px,transparent 5px);touch-action:none}
 .gantt .gbar:hover .gh-r{background-color:rgba(0,0,0,.18)}
 @media (pointer:coarse){.gantt .gh-r{width:16px;background:linear-gradient(90deg,transparent 6px,rgba(255,255,255,.85) 6px 9px,transparent 9px)}}
@@ -117,6 +121,7 @@ tr.drill-sub>td{background:#fbfbf9;padding:6px 10px 12px 26px!important}
 tr.drill-total td{font-weight:700;background:#f6f7f4}
 .gantt-ghost{position:fixed;z-index:1000;pointer-events:none;height:22px;line-height:22px;padding:0 8px;border-radius:4px;color:#fff;font-size:12px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.3);transform:translate(-50%,-130%)}
 .gantt .gsec{grid-column:1/-1;background:#eef0ec;border-bottom:1px solid var(--line);padding:3px 8px;font-size:11px;font-weight:700;color:var(--muted)}
+.lockmsg{display:flex;gap:14px;align-items:flex-start}.lockicon{flex:none;width:34px;height:34px;border-radius:50%;background:var(--ng);color:#fff;font-weight:700;font-size:20px;display:flex;align-items:center;justify-content:center}
 .gcards-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:14px 0 8px}.gcards-head h4{margin:0;font-size:14px}.gcards-head .muted{font-size:12px}
 .gcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
 .gcard{position:relative;background:#fff;border:1px solid var(--line);border-left:5px solid #8a928d;border-radius:8px;padding:10px 12px 26px;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font-size:12px;line-height:1.5;transition:box-shadow .15s}
@@ -552,7 +557,7 @@ const SCHED_FIELDS = ['crewType', 'crewName', 'actualStart', 'actualEnd', 'meeti
 const LOG_CFG = {
   deals: {name: '案件', ref: d => d.no || `(未採番)${d.customer}`, fields: {no: '工事No', customer: '顧客名', title: '工事名', address: '現場所在地', structure: '構造', area: '延床面積', team: '担当部隊', owner: '営業担当', source: '流入経路', start: '着工予定日', end: '完工予定日', prob: '受注確度', status: '状態', note: 'メモ'}},
   estimates: {name: '見積', ref: e => e.no, fields: {no: '見積No', status: '状態', issued: '見積日', branch: '発行支店', validDays: '有効期限(日)', expenseRate: '諸経費率', items: '明細(税抜合計)', trashed: 'ごみ箱'}, fmt: {items: (v, o) => yen(estCalc(o).net), trashed: v => v ? 'ごみ箱' : '通常', branch: v => branchOf(v).name}},
-  projects: {name: '工事', ref: p => p.no, fields: {contract: '契約金額', start: '着工予定日(見積時)', end: '完工予定日(見積時)', ec: '電子契約', crewType: '施工担当区分', crewName: '施工担当', actualStart: '確定着工日', actualEnd: '確定完工日', meetingDate: '工程会議日', scheduleNote: '工程メモ'}, fmt: {contract: v => yen(v)}},
+  projects: {name: '工事', ref: p => p.no, fields: {contract: '契約金額', placed: 'チャート仮置き', start: '着工予定日(見積時)', end: '完工予定日(見積時)', ec: '電子契約', crewType: '施工担当区分', crewName: '施工担当', actualStart: '確定着工日', actualEnd: '確定完工日', meetingDate: '工程会議日', scheduleNote: '工程メモ'}, fmt: {contract: v => yen(v), placed: v => v ? '仮置き' : 'なし'}},
   invoices: {name: '出来高請求', ref: i => `${projOf(i.projectId).no || ''} ${i.no}`, fields: {date: '請求日', cumRate: '累計出来高(%)', amount: '請求額(税抜)'}, fmt: {amount: v => yen(v)}},
   orders: {name: '協力業者発注', ref: o => `${projOf(o.projectId).no || ''} ${o.no}`, fields: {subId: '協力業者', amount: '発注額', note: '内容'}, fmt: {amount: v => yen(v), subId: v => subOf(v).name}},
   payments: {name: '出来高支払', ref: y => { const o = S.orders.find(x => x.id === y.orderId) || {}; return `${projOf(o.projectId).no || ''} ${o.no || ''}`; }, fields: {date: '支払日', cumRate: '累計出来高(%)', amount: '支払額(税抜)'}, fmt: {amount: v => yen(v)}},
@@ -780,19 +785,22 @@ function vGantt(where) {
   const idx = s => Math.round((new Date(s + 'T00:00:00') - new Date(W.from + 'T00:00:00')) / 864e5);
   const inWin = sp => sp.s && sp.s <= W.to && sp.e >= W.from;
   // 表示対象:表示期間にかかる工事のうち、その期間に未完工だったもの(期間中に完工したものを含む)。完工日が表示期間より前の工事は出さない。表示月を切り替えると対象も切り替わる
-  const inScope = p => !!p.actualStart && (!projDone(p) || p.actualEnd >= W.from); // 着工日が確定している工事だけをチャートに載せる(未確定はカード)
+  const inScope = p => (!!p.actualStart || !!p.placed) && (!projDone(p) || p.actualEnd >= W.from); // 着工日が確定した工事+カードから仮置きした工事をチャートに載せる(未確定はカード)
   const item = p => { const sp = projSpan(p); return {p, ...sp}; };
-  const bar = (it, top) => { const p = it.p, d = dealOf(p.dealId), a = Math.max(0, idx(it.s)), b = Math.min(n - 1, idx(it.e));
-    const cls = ' drag' + (it.fixed ? '' : ' plan') + (it.s < W.from ? ' cl' : '') + (it.e > W.to ? ' cr' : '');
-    const label = ganttMode === 'project' ? `${p.crewName || '施工担当 未定'}` : `${p.no} ${d.title}`;
-    const tip = `${p.no} ${d.title}\n施工担当:${p.crewType ? p.crewType + ' ' : ''}${p.crewName || '未定'}\n${it.fixed ? '確定' : '予定'}:${it.s} 〜 ${it.e}${p.actualStart && !p.actualEnd ? '(完工日は予定)' : ''}\n状況:${projStage(p)}`;
+  const bar = (it, top, clash) => { const p = it.p, d = dealOf(p.dealId), a = Math.max(0, idx(it.s)), b = Math.min(n - 1, idx(it.e));
+    const cls = ' drag' + (it.fixed ? '' : ' plan') + (it.fixed && !p.actualEnd && it.e <= W.to ? ' endplan' : '') + (clash ? ' clash' : '') + (it.s < W.from ? ' cl' : '') + (it.e > W.to ? ' cr' : '');
+    const label = (it.fixed ? '' : '仮 ') + (ganttMode === 'project' ? `${p.crewName || '施工担当 未定'}` : `${p.no} ${d.title}`);
+    const tip = `${p.no} ${d.title}\n施工担当:${p.crewType ? p.crewType + ' ' : ''}${p.crewName || '未定'}\n着工:${it.s}${it.fixed ? '(確定)' : '(仮置き・未確定)'} 〜 完工:${it.e}${p.actualEnd ? '(確定)' : '(予定)'}\n状況:${projStage(p)}${clash ? '\n⚠ 同じ担当の工事と工期が重なっています' : ''}${it.fixed ? '\n確定した日付はスライドでは動かせません(クリック→工程会議で更新)' : ''}`;
     return `<div class="gbar${cls}" style="left:${a * cw + 1}px;width:${(b - a + 1) * cw - 2}px;top:${top}px;background-color:${GANTT_COLOR[p.crewType || '']}" title="${esc(tip)}" data-pid="${p.id}" onclick="ganttClick('${p.dealId}')">${esc(label)}${it.e <= W.to ? '<span class="gh-r" title="ドラッグで完工日を変更"></span>' : ''}</div>`; };
   const bg = W.days.map((d, i) => { const we = isOff(ymd(d)), ms = i > 0 && d.getDate() === 1; return we || ms ? `<div class="gcell${we ? ' we' : ''}${ms ? ' ms' : ''}" style="left:${i * cw}px;width:${cw}px"></div>` : ''; }).join('')
     + (td >= W.from && td <= W.to ? `<div class="today" style="left:${idx(td) * cw + cw / 2 - 1}px"></div>` : '');
   const leaveMarks = key => { const c = crewParse(key || ''); if (c.type !== '自社職長' || !c.name) return '';
     return S.leaves.filter(l => l.status === '承認' && l.userName === c.name && l.to >= W.from && l.from <= W.to).flatMap(l => { const out = []; for (let x = l.from; x <= l.to; x = addDays(x, 1)) if (x >= W.from && x <= W.to && !isOff(x)) out.push(`<div class="gleave" style="left:${idx(x) * cw}px;width:${cw}px" title="${esc(c.name)} 有給休暇(${esc(l.kind)})">休</div>`); return out; }).join(''); };
   const row = (labelHtml, lanes, emptyMsg, dropKey) => { const h = Math.max(42, lanes.length * 24 + 10), top0 = Math.round((h - Math.max(1, lanes.length) * 24) / 2) + 2;
-    return `<div class="gl" style="height:${h}px">${labelHtml}</div><div class="gr" ${dropKey !== undefined ? `data-crew="${esc(dropKey)}"` : ''} style="height:${h}px;width:${n * cw}px">${bg}${leaveMarks(dropKey)}${lanes.length ? lanes.map((l, k) => l.map(it => bar(it, top0 + k * 24)).join('')).join('') : `<div class="gempty">${emptyMsg}</div>`}</div>`; };
+    // 同じ担当の行で工期が重なっている工事(未定の行・工事別は対象外)
+    const all = lanes.flat(), clash = new Set(dropKey ? all.filter(x => all.some(y => y !== x && y.s <= x.e && y.e >= x.s)).map(x => x.p.id) : []);
+    if (clash.size) labelHtml += '<span class="sub" style="color:var(--ng);font-weight:700">⚠ 工期の重複あり</span>';
+    return `<div class="gl" style="height:${h}px">${labelHtml}</div><div class="gr" ${dropKey !== undefined ? `data-crew="${esc(dropKey)}"` : ''} style="height:${h}px;width:${n * cw}px">${bg}${leaveMarks(dropKey)}${lanes.length ? lanes.map((l, k) => l.map(it => bar(it, top0 + k * 24, clash.has(it.p.id))).join('')).join('') : `<div class="gempty">${emptyMsg}</div>`}</div>`; };
   // 見出し(月・日)
   const months = []; W.days.forEach((d, i) => { const k = d.getFullYear() + '/' + (d.getMonth() + 1); if (!months.length || months[months.length - 1].k !== k) months.push({k, i, c: 0, m: d.getMonth() + 1, y: d.getFullYear()}); months[months.length - 1].c++; });
   const head = `<div class="gl" style="grid-row:span 2;background:#f6f7f4"><b>${ganttMode === 'crew' ? '自社職人(職長)' : ganttMode === 'all' ? '施工担当(全数)' : '工事'}</b></div>`
@@ -825,16 +833,16 @@ function vGantt(where) {
   return `<div class="gantt-head"><h3>${where === 'schedule' ? '工程ガントチャート(ドラッグで担当・着工日・完工日を変更)' : '工程ガントチャート'}</h3><div class="toolbar" style="margin:0">
     <div class="seg">${seg('crew', ganttMode, '自社職人別', 'ganttMode')}${seg('project', ganttMode, '工事別', 'ganttMode')}${seg('all', ganttMode, '全数', 'ganttMode')}</div>
     <div class="seg">${seg('prev', ganttRange, '先月', 'ganttRange')}${seg('cur', ganttRange, '当月', 'ganttRange')}${seg('next', ganttRange, '次月', 'ganttRange')}${seg('both', ganttRange, '当月+次月', 'ganttRange')}</div></div></div>
-  <div class="legend"><span><i style="background:var(--accent2)"></i>自社職長</span><span><i style="background:#d9895e"></i>協力業者</span><span><i style="background:#8a928d"></i>施工担当 未定</span><span>着工日が未確定の工事は下のカード</span><span><i style="background:#e9e5df"></i>会社の休日(設定>会社カレンダー)</span><span><i style="background:#c9a227"></i>有給(承認済)</span><span><i style="background:var(--accent);width:2px"></i>今日</span></div>
+  <div class="legend"><span><i style="background:var(--accent2)"></i>自社職長</span><span><i style="background:#d9895e"></i>協力業者</span><span><i style="background:#8a928d"></i>施工担当 未定</span><span>「仮」斜線 = 仮置き(着工日未確定)</span><span>右端の斜線 = 完工日は予定</span><span style="color:var(--ng)">赤枠 = 工期の重複</span><span>着工日が未決定の工事は下のカード</span><span><i style="background:#e9e5df"></i>会社の休日(設定>会社カレンダー)</span><span><i style="background:#c9a227"></i>有給(承認済)</span><span><i style="background:var(--accent);width:2px"></i>今日</span></div>
   <div class="gantt-wrap"><div class="gantt" data-cw="${cw}" data-from="${W.from}" data-n="${n}" style="grid-template-columns:${LW}px ${n * cw}px">${head}${body}</div></div>
   ${ganttCards()}
-  <p class="muted">※ガントチャートには着工日が確定している工事だけを表示します(施工担当が未定でも着工日が確定していれば表示)。着工日が未確定の工事はチャート下のカードに並びます。表示期間(${W.from.slice(0, 4)}年${+W.from.slice(5, 7)}月${W.from.slice(0, 7) === W.to.slice(0, 7) ? '' : `〜${+W.to.slice(5, 7)}月`})にかかる工事のうち、その期間に施工中・着工前だった工事と、その期間中に完工した工事を表示します。表示期間より前に完工した工事は表示しません(表示月を切り替えると対象も切り替わります)。工期は会社カレンダーの休日を除いた稼働日数で計算します。工程会議で確定した着工日・完工日を優先し、未確定の場合は見積時の予定日で表示します。バーをクリックすると案件照会を開きます。${ganttMode === 'crew' ? '自社職人別は施工担当が「自社職長」の工事を職長ごとに表示します(協力業者の工事は全数・工事別で確認できます)。' : ganttMode === 'all' ? '全数は自社職長・協力業者・未定のすべての工事を担当ごとに表示します。' : ''}<br><b>バーを${ganttMode !== 'project' ? `上下(別の${ganttMode === 'all' ? '職長・協力業者' : '職長'}・「施工担当 未定」の行)へドラッグすると施工担当を、` : ''}左右へドラッグすると着工日(稼働日数はそのまま)を、バーの右端のつまみをドラッグすると完工日を変更できます</b>(スマートフォンはバーを長押ししてから動かします)。日付を動かしたときは、保存前に「予定日」か「確定日」かを選びます。変更は変更履歴に記録されます。</p>`;
+  <p class="muted">※ガントチャートには、着工日が確定した工事と、カードから仮置きした工事(「仮」・斜線)を表示します。着工日も仮置きも未決定の工事はチャート下のカードに並びます。<b>確定した着工日・完工日はバーのスライドでは動かせません</b>(バーをクリック →「工程会議で更新」で変更)。完工日が予定のままのバー(右端が斜線)は、右端のつまみで完工日を調整できます。同じ担当で工期が重なると赤枠で表示します。表示期間(${W.from.slice(0, 4)}年${+W.from.slice(5, 7)}月${W.from.slice(0, 7) === W.to.slice(0, 7) ? '' : `〜${+W.to.slice(5, 7)}月`})にかかる工事のうち、その期間に施工中・着工前だった工事と、その期間中に完工した工事を表示します。表示期間より前に完工した工事は表示しません(表示月を切り替えると対象も切り替わります)。工期は会社カレンダーの休日を除いた稼働日数で計算します。工程会議で確定した着工日・完工日を優先し、未確定の場合は見積時の予定日で表示します。バーをクリックすると案件照会を開きます。${ganttMode === 'crew' ? '自社職人別は施工担当が「自社職長」の工事を職長ごとに表示します(協力業者の工事は全数・工事別で確認できます)。' : ganttMode === 'all' ? '全数は自社職長・協力業者・未定のすべての工事を担当ごとに表示します。' : ''}<br><b>バーを${ganttMode !== 'project' ? `上下(別の${ganttMode === 'all' ? '職長・協力業者' : '職長'}・「施工担当 未定」の行)へドラッグすると施工担当を、` : ''}左右へドラッグすると着工日(稼働日数はそのまま)を、バーの右端のつまみをドラッグすると完工日を変更できます</b>(スマートフォンはバーを長押ししてから動かします)。日付を動かしたときは、保存前に「予定日」か「確定日」かを選びます。変更は変更履歴に記録されます。</p>`;
 }
 /* ガントチャート:バーをドラッグして施工担当(職長)を変更。マウスは押して動かす、タッチは長押し(0.35秒)で開始 */
 let ganttDrag = null, ganttJustDragged = false;
 function ganttClick(dealId) { if (ganttJustDragged) return; openDetail(dealId); }
 function ganttCards() {
-  const list = S.projects.filter(p => !p.actualStart && !projDone(p)).sort((a, b) => (a.start || '9999').localeCompare(b.start || '9999'));
+  const list = S.projects.filter(p => !p.actualStart && !p.placed && !projDone(p)).sort((a, b) => (a.start || '9999').localeCompare(b.start || '9999'));
   const td = today();
   const card = p => { const d = dealOf(p.dealId), dur = p.start && p.end ? projWd(p) : 0, left = p.start ? dayDiff(p.start, td) : null;
     return `<div class="gcard" data-pid="${p.id}" style="border-left-color:${GANTT_COLOR[p.crewType || '']}" onclick="ganttClick('${p.dealId}')" title="ガントチャートの行へドラッグすると着工日を確定できます">
@@ -844,7 +852,7 @@ function ganttCards() {
       <div class="gc-row"><span>着工予定</span><b>${p.start ? esc(p.start.slice(5).replace('-', '/')) : '—'}${p.end ? ' 〜 ' + esc(p.end.slice(5).replace('-', '/')) : ''}</b>${dur ? `<span class="muted">(稼働${dur}日)</span>` : ''}</div>
       <div class="gc-row"><span>施工担当</span>${p.crewName ? `${badge(p.crewType)} ${esc(p.crewName)}` : badge('未定')}</div>
       <div class="gc-grip">⠿ ドラッグ</div></div>`; };
-  return `<div class="gcards-head"><h4>着工日 未確定の工事(${list.length}件)</h4><span class="muted">カードをチャートの行へドラッグすると、その行の担当・落とした日付を着工日として、工程の保存画面が開きます(スマートフォンは長押ししてから動かします)。</span></div>
+  return `<div class="gcards-head"><h4>着工日 未確定の工事(${list.length}件)</h4><span class="muted">カードをチャートの行へドラッグすると、その行の担当・落とした日付で保存画面が開きます。「着工予定日」で仮置き(工期が重なってもOK)→ スライドで調整 →「着工確定日」で確定、の順に進めます。仮置きのバーはここへドラッグするとカードに戻せます(スマートフォンは長押ししてから動かします)。</span></div>
   <div class="gcards">${list.map(card).join('') || '<div class="muted" style="padding:8px">着工日が未確定の工事はありません</div>'}</div>`;
 }
 function ganttRowAt(x, y) { const el = document.elementFromPoint(x, y); const r = el && el.closest('.gr[data-crew]'); return r || null; }
@@ -892,8 +900,12 @@ function ganttMoveGhost(x, y) {
   const md = v => v ? +v.slice(5, 7) + '/' + +v.slice(8, 10) : '';
   if (g.end) { // 完工日:着工日より前にはできない。バーの長さもその場で伸び縮みさせる
     g.dx = Math.max(g.dx, -dayDiff(sp.e, sp.s)); g.bar.style.width = Math.max(g.cw - 2, g.w0 + g.dx * g.cw) + 'px';
-    g.ghost.textContent = `${p.no} 完工 ${md(sp.e)} → ${md(addDays(sp.e, g.dx))}${g.dx ? `(${g.dx > 0 ? '+' : ''}${g.dx}日)` : ''}`; return;
+    g.ghost.textContent = p.actualEnd ? `🔒 ${p.no} 完工日は確定済みのため、スライドでは動かせません` : `${p.no} 完工 ${md(sp.e)} → ${md(addDays(sp.e, g.dx))}${g.dx ? `(${g.dx > 0 ? '+' : ''}${g.dx}日)` : ''}`; return;
   }
+  const el2 = document.elementFromPoint(x, y), tray = !!(el2 && el2.closest('.gcards, .gcards-head')) && !!p.placed && !p.actualStart;
+  if (tray !== !!g.tray) { g.tray = tray; const t = $('.gcards'); if (t) t.classList.toggle('tray-on', tray); }
+  if (tray) { g.ghost.textContent = `${p.no} 仮置きを解除してカードに戻す`; return; }
+  if (p.actualStart && g.dx) { g.ghost.textContent = `🔒 ${p.no} 着工日は確定済みのため、スライドでは動かせません`; return; }
   g.ghost.textContent = `${p.no} 着工 ${md(addDays(sp.s, g.dx))}〜完工 ${md(addDays(sp.e, g.dx))}${g.dx ? `(${g.dx > 0 ? '+' : ''}${g.dx}日)` : ''}${to !== undefined && to !== g.srcCrew ? ' → ' + crewLabel(to) : ''}`;
 }
 function ganttMove(e) {
@@ -909,8 +921,11 @@ function ganttEnd(e) {
   if (g.end) { g.bar.style.width = g.w0 + 'px'; }
   ganttJustDragged = true; setTimeout(() => { ganttJustDragged = false; }, 50);
   if (e.type === 'pointercancel') return;
-  if (g.end) { ganttChangeEnd(g.pid, g.dx); return; }
+  { const t = $('.gcards'); if (t) t.classList.remove('tray-on'); }
+  if (g.end) { if (g.dx && projOf(g.pid).actualEnd) { ganttLocked(g.pid, '完工日'); return; } ganttChangeEnd(g.pid, g.dx); return; }
   if (g.card) { if (!g.row || !g.day) return; const k = g.row.dataset.crew; ganttChange(g.pid, k, 0, {start: g.day, fromCard: true}); return; }
+  if (g.tray) { ganttUnplace(g.pid); return; }
+  if (g.dx && projOf(g.pid).actualStart) { ganttLocked(g.pid, '着工日'); return; } // 確定した日付はスライド不可
   const to = g.row ? g.row.dataset.crew : g.srcCrew; // 行の外で離したときは担当はそのまま
   ganttChange(g.pid, to === g.srcCrew ? undefined : to, g.dx);
 }
@@ -927,30 +942,43 @@ function ganttChange(pid, key, dx, opt) { // key: undefined=担当は変えな�
   const to = crewParse(crewChg ? key : curKey), cur = crewLabel(curKey), name = crewChg ? crewLabel(key) : undefined, who = to.name;
   const clash = who ? S.projects.filter(x => x.id !== p.id && x.crewType === to.type && x.crewName === who && !projDone(x)).filter(x => { const o = projSpan(x); return o.s && o.s <= ne && o.e >= ns; }) : [];
   const planWd = p.start && p.end ? projWd(p) : wd, nsOff = offInfo(ns);
-  const html = `<p style="margin-top:0"><b>${esc(p.no)} ${esc(d.title)}</b> ${opt.fromCard ? 'をガントチャートに載せます。着工日を確定すると、チャートにバーとして表示されます。' : 'の工程を変更します。'}</p>
+  const html = `<p style="margin-top:0"><b>${esc(p.no)} ${esc(d.title)}</b> ${opt.fromCard ? 'をガントチャートに載せます。「着工予定日」は仮置き(斜線)、「着工確定日」は確定バーになります。' : 'の工程を変更します。'}</p>
     ${crewChg ? `<div class="preview" style="font-size:15px">施工担当:${esc(cur)} → <b>${esc(key ? name : '未定(担当を外す)')}</b></div>` : ''}
     ${dateChg ? `<div class="preview" style="font-size:15px;margin-top:8px">着工日:${esc(sp.s || '未定')}${p.actualStart ? '(確定)' : '(予定)'} → <b>${esc(ns)}</b>${sp.s ? `(${dx > 0 ? '+' : dx < 0 ? '' : '±'}${dx}日)` : ''}<br>完工日:${esc(sp.e || '未定')} → <b>${esc(ne)}</b>(稼働 ${wd}日はそのまま。会社の休日を除いて計算)</div>
       ${nsOff.off ? `<p class="warnbar" style="margin-top:8px">着工日 ${esc(ns)} は会社の休日(${esc(nsOff.name)})です。</p>` : ''}
       <p style="margin:14px 0 6px"><b>この着工日をどちらとして保存しますか? *</b></p>
       <div class="kind-pick">
-        <button type="button" data-kind="plan" onclick="ganttPickKind(this)"><b>着工予定日</b><span>見積時の予定日(着工予定日・完工予定日)を変更します。工程会議でまだ確定していない段階の調整に。</span></button>
+        <button type="button" data-kind="plan" onclick="ganttPickKind(this)"><b>着工予定日(仮置き)</b><span>見積時の予定日(着工予定日・完工予定日)を変更し、チャートに仮置きします。工程会議でまだ確定していない段階の調整に。</span></button>
         <button type="button" data-kind="fix" onclick="ganttPickKind(this)"><b>着工確定日</b><span>工程会議で確定した着工日として登録します。${p.actualEnd ? '確定完工日も同じ日数だけずらします。' : '完工日は未確定のまま(見積時の稼働日数から、会社の休日を除いて完工見込みを表示します)。完工日は後からバー右端のつまみで確定できます。'}会議日は本日になります。</span></button>
       </div>
-      ${opt.fromCard ? '<p class="muted" style="margin:6px 0 0">※「着工予定日」を選ぶと予定日だけが変わり、工事はカードのまま残ります。</p>' : ''}
+      ${!p.actualStart ? '<p class="muted" style="margin:6px 0 0">※「着工予定日」を選ぶと、斜線の<b>仮置きバー</b>としてチャートに載ります(工期が重なっても置けます)。スライドで調整してから「着工確定日」で確定してください。確定した着工日はスライドでは動かせません。</p>' : ''}
       ${p.actualStart ? '<p class="muted" style="margin:6px 0 0">※この工事は着工日が確定済みです。「着工予定日」を選ぶと予定日だけが変わり、チャートは確定日のまま表示されます。</p>' : ''}` : ''}
     ${clash.length ? `<p class="warnbar" style="margin-top:12px">${esc(who)}${to.type === '協力業者' ? '' : ' さん'}は同じ期間に別の工事を担当しています:<br>${clash.map(x => `${esc(x.no)} ${esc(dealOf(x.dealId).title)}(${esc(projSpan(x).s)} 〜 ${esc(projSpan(x).e)})`).join('<br>')}</p>` : ''}
     <label class="fld" style="margin-top:12px"><span>変更理由・メモ(任意。工程メモに追記されます)</span><input id="ga-note" autocomplete="off" placeholder="例:前の現場が延びたため着工を3日後ろへ"></label>`;
-  openModal(opt.fromCard ? '着工日の確定(チャートへ追加)' : dateChg ? '工程の変更(着工日)' : '施工担当の変更', html, () => {
+  openModal(opt.fromCard ? 'チャートへ追加' : dateChg ? '工程の変更(着工日)' : '施工担当の変更', html, () => {
     let kind = '';
     if (dateChg) { const on = $('#modal-body .kind-pick button.on'); if (!on) { $('#modal-err').textContent = '「着工予定日」か「着工確定日」かを選んでください'; return false; } kind = on.dataset.kind; }
     const note = $('#ga-note').value.trim(), msgs = [];
     if (crewChg) { Object.assign(p, {crewType: to.type, crewName: to.name}); msgs.push(`担当 ${cur}→${name}`); }
-    if (kind === 'plan') { p.start = p.actualStart ? addDays(p.start || sp.s, dx) : ns; p.end = endFromStart(p.start, planWd); msgs.push(`着工予定日 ${p.start}`); }
-    if (kind === 'fix') { p.actualStart = ns; if (p.actualEnd) { p.actualEnd = ne; msgs.push(`着工確定日 ${ns}・完工確定日 ${ne}`); } else msgs.push(`着工確定日 ${ns}(完工見込み ${ne})`); p.meetingDate = today(); }
+    if (kind === 'plan') { p.start = p.actualStart ? addDays(p.start || sp.s, dx) : ns; p.end = endFromStart(p.start, planWd); if (!p.actualStart) p.placed = true; msgs.push(`着工予定日 ${p.start}${!p.actualStart ? '(仮置き)' : ''}`); }
+    if (kind === 'fix') { p.actualStart = ns; p.placed = false; if (p.actualEnd) { p.actualEnd = ne; msgs.push(`着工確定日 ${ns}・完工確定日 ${ne}`); } else msgs.push(`着工確定日 ${ns}(完工見込み ${ne})`); p.meetingDate = today(); }
     if (note) p.scheduleNote = (p.scheduleNote ? p.scheduleNote + '\n' : '') + `${today()} ${msgs.join('、')}:${note}`;
     toast(`${p.no}:${msgs.join('、')} に変更しました`);
   }, '変更する');
   if (dateChg) $('#modal-save').disabled = true; // 予定/確定を選ぶまで保存できない
+}
+function ganttLocked(pid, what) { // 確定した日付をスライドしようとしたとき
+  const p = projOf(pid), d = dealOf(p.dealId);
+  openModal('日程を変更できません', `<div class="lockmsg"><div class="lockicon">!</div><div><b>日程が確定状態のため、詳細を表示して工程会議メニューで変更してください</b>
+    <p class="muted" style="margin:8px 0 0">${esc(p.no)} ${esc(d.title)}<br>確定着工日 ${esc(p.actualStart || '未確定')} / 確定完工日 ${esc(p.actualEnd || '未確定(予定 ' + projSpan(p).e + ')')}</p>
+    <p class="muted" style="margin:6px 0 0">${what === '着工日' && !p.actualEnd ? '完工日はまだ予定のため、バー右端のつまみで調整できます。' : ''}</p>
+    <button type="button" class="small" style="margin-top:6px" onclick="closeModal();openDetail('${p.dealId}')">詳細を表示</button></div></div>`,
+    () => { setTimeout(() => act.schEdit(p.id), 0); }, '工程会議メニューを開く');
+}
+function ganttUnplace(pid) {
+  const p = projOf(pid);
+  openModal('仮置きの解除', `<p style="margin-top:0"><b>${esc(p.no)} ${esc(dealOf(p.dealId).title)}</b> の仮置きを解除して、カードに戻しますか?<br><span class="muted">着工予定日・施工担当はそのまま残ります。</span></p>`,
+    () => { p.placed = false; toast(`${p.no} をカードに戻しました`); }, 'カードに戻す');
 }
 function ganttChangeEnd(pid, dx) { // バー右端のドラッグ:完工日だけを変更(工期が伸び縮みする)
   if (!dx) return;
