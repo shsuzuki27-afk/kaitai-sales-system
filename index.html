@@ -107,6 +107,15 @@ tr.sel td{background:#fdf3ec}
 .kind-pick button.on{border-color:var(--accent);background:#fdf3ec}
 .kind-pick button:disabled{opacity:.55;cursor:not-allowed;background:#f6f7f4}.kind-pick button.on b{color:var(--accent)}
 @media (max-width:760px){.kind-pick{grid-template-columns:1fr}}
+.chart-sel{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:18px 0 8px;font-size:13px}
+.chart-sel.on>span:first-child{background:#fdf3ec;border:1px solid var(--accent);color:var(--accent);padding:3px 10px;border-radius:999px}
+.sel-panel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.chart-who{margin-left:8px;font-size:12px;font-weight:700;color:#fff;background:var(--accent);padding:2px 8px;border-radius:999px;vertical-align:middle}
+.cmp-chart{margin-bottom:10px}.cmp-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.cmp-row{display:grid;grid-template-columns:110px 1fr 120px;gap:10px;align-items:center;padding:4px 6px;border-radius:6px;cursor:pointer}
+.cmp-row:hover{background:#f6f7f4}.cmp-row.on{background:#fdf3ec;outline:1.5px solid var(--accent)}.cmp-row.on .cmp-name{font-weight:700;color:var(--accent)}.cmp-row.dim{opacity:.45}
+.cmp-bars{display:flex;flex-direction:column;gap:3px}.cmp-row .num .sub{display:block;color:#b0602f}.cmp-bars .bar-track.thin{height:6px}.cmp-row .num{text-align:right;font-size:12px}
+@media (max-width:760px){.cmp-row{grid-template-columns:72px 1fr 92px}}
 .drill-tabs{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin:22px 0 10px}.drill-tabs h3{margin:0}
 tr.drill-row{cursor:pointer}tr.drill-row:hover td{background:#f6f7f4}
 tr.drill-row td:first-child b::before{content:'▸ ';color:var(--muted)}tr.drill-row.open td:first-child b::before{content:'▾ '}
@@ -1046,12 +1055,17 @@ function drillRange() {
   return {from: '0000-01-01', to: '9999-12-31', label: '全期間'};
 }
 function drillToggle(k) { drillOpen = drillOpen === k ? '' : k; render(); }
+// ドリルダウンで選んだ担当者(なければ全体)。グラフはこの人の数字に切り替わる
+function drillSel() { if (!drillOpen) return null; const i = drillOpen.indexOf(':'); return {mode: drillOpen.slice(0, i) === 's' ? 'sales' : 'foreman', name: drillOpen.slice(i + 1)}; }
+const selDeal = (sel, d) => !sel || (sel.mode === 'sales' ? (d.owner || '') === sel.name : S.projects.some(p => p.dealId === d.id && p.crewType === '自社職長' && p.crewName === sel.name));
+const selProj = (sel, p) => !sel || (sel.mode === 'sales' ? (dealOf(p.dealId).owner || '') === sel.name : p.crewType === '自社職長' && p.crewName === sel.name);
+const selLabel = sel => sel ? `${sel.name}(${sel.mode === 'sales' ? '営業担当' : '職長'})` : '全体';
 function vDrill() {
   const R = drillRange(), inR = v => !!v && v >= R.from && v <= R.to;
   const pct = (a, b) => b ? (a / b * 100).toFixed(1) + '%' : '—';
   const estNet = d => { const e = latestEstimate(d.id); return e ? estCalc(e).net : 0; };
   const item = (dealId, cells) => `<div class="drill-item" onclick="openDetail('${dealId}')">${cells}</div>`;
-  let head, rows, foot, note;
+  let head, rows, foot, note, cmp;
   if (drillMode === 'sales') {
     const owners = [...new Set([...usersByRole('営業スタッフ'), ...S.deals.map(d => d.owner).filter(Boolean)])];
     const calc = o => {
@@ -1073,6 +1087,7 @@ function vDrill() {
         </div></td></tr>` : '';
       return `<tr class="drill-row${op ? ' open' : ''}" onclick="drillToggle('${esc(k)}')"><td><b>${esc(r.o || '(未設定)')}</b></td><td class="num">${r.open.length}件</td><td class="num">${yen(r.pipe)}</td><td class="num">${r.ps.length}件</td><td class="num">${yen(r.contract)}</td><td class="num">${r.ps.length + r.lost.length ? Math.round(r.ps.length / (r.ps.length + r.lost.length) * 100) + '%' : '—'}<span class="sub">${r.ps.length}勝${r.lost.length}敗</span></td><td class="num">${yen(r.billed)}</td><td class="num">${yen(r.gross)}</td><td class="num">${pct(r.gross, r.contract)}</td></tr>${sub}`; }).join('');
     foot = `<tr class="drill-total"><td>合計</td><td class="num">${tot.open}件</td><td class="num">${yen(tot.pipe)}</td><td class="num">${tot.won}件</td><td class="num">${yen(tot.contract)}</td><td class="num">${tot.won + tot.lost ? Math.round(tot.won / (tot.won + tot.lost) * 100) + '%' : '—'}</td><td class="num">${yen(tot.billed)}</td><td class="num">${yen(tot.gross)}</td><td class="num">${pct(tot.gross, tot.contract)}</td></tr>`;
+    cmp = {a: '受注金額', b: '見込み金額', rows: list.map(r => ({k: 's:' + r.o, name: r.o || '(未設定)', a: r.contract, b: r.pipe}))};
     note = `※受注=期間内に受注確定した工事(受注日基準)、失注=期間内に登録された失注案件、出来高請求額=期間内の請求日の請求額(税抜)、粗利見込=受注金額−協力業者発注額。商談中・見込み金額は期間に関係なく現在の数字です。`;
   } else {
     const own = S.projects.filter(p => p.crewType === '自社職長' && p.crewName);
@@ -1091,14 +1106,19 @@ function vDrill() {
         </div></td></tr>` : '';
       return `<tr class="drill-row${op ? ' open' : ''}" onclick="drillToggle('${esc(k)}')"><td><b>${esc(r.nm)}</b></td><td class="num">${r.ps.length}件</td><td class="num">${r.st('施工中')} / ${r.st('着工前')} / ${r.st('完工')}</td><td class="num">${r.days}日</td><td class="num">${yen(r.contract)}</td><td class="num">${yen(r.prog)}<span class="sub">${pct(r.prog, r.contract)}</span></td><td class="num">${yen(r.billed)}</td><td class="num">${yen(r.gross)}</td><td class="num">${pct(r.gross, r.contract)}</td></tr>${sub}`; }).join('');
     foot = `<tr class="drill-total"><td>合計</td><td class="num">${list.reduce((a, r) => a + r.ps.length, 0)}件</td><td class="num">${['施工中', '着工前', '完工'].map(k => list.reduce((a, r) => a + r.st(k), 0)).join(' / ')}</td><td class="num">${T('days')}日</td><td class="num">${yen(T('contract'))}</td><td class="num">${yen(T('prog'))}</td><td class="num">${yen(T('billed'))}</td><td class="num">${yen(T('gross'))}</td><td class="num">${pct(T('gross'), T('contract'))}</td></tr>`;
+    cmp = {a: '契約金額', b: '出来高(累計)', rows: list.map(r => ({k: 'f:' + r.nm, name: r.nm, a: r.contract, b: r.prog}))};
     note = `※施工担当が「自社職長」の工事が対象です。期間を選ぶと、工期(確定日優先・未確定は予定日)が期間に1日でもかかる工事を集計します。延べ稼働日数=期間内の工期のうち会社の休日を除いた日数の合計、出来高(累計)=契約金額×累計出来高率。`;
   }
   const seg = (v, cur, l, fn) => `<button class="${v === cur ? 'on' : ''}" onclick="${fn}='${v}';drillOpen='';render()">${l}</button>`;
   return `<div class="drill-tabs"><h3>実績ドリルダウン(${R.label})</h3><div class="toolbar" style="margin:0">
     <div class="seg">${seg('sales', drillMode, '営業担当別', 'drillMode')}${seg('foreman', drillMode, '職長別', 'drillMode')}</div>
     <div class="seg">${seg('month', drillPeriod, '今月', 'drillPeriod')}${seg('year', drillPeriod, '今年', 'drillPeriod')}${seg('all', drillPeriod, '全期間', 'drillPeriod')}</div></div></div>
+  ${(() => { const mx = Math.max(1, ...cmp.rows.flatMap(r => [r.a, r.b])), selK = drillOpen;
+    return `<div class="panel cmp-chart"><div class="cmp-head"><b>${drillMode === 'sales' ? '営業担当別' : '職長別'}の比較(${R.label})</b><div class="legend" style="margin:0"><span><i style="background:var(--accent2)"></i>${cmp.a}</span><span><i style="background:${drillMode === 'sales' ? '#d9895e' : '#8fb3a5'}"></i>${cmp.b}</span></div></div>
+    ${cmp.rows.map(r => `<div class="cmp-row${selK === r.k ? ' on' : selK ? ' dim' : ''}" onclick="drillToggle('${esc(r.k)}')" title="クリックでこの人に切り替え"><span class="cmp-name">${esc(r.name)}</span><div class="cmp-bars"><div class="bar-track"><div class="bar" style="width:${r.a / mx * 100}%;background:var(--accent2)"></div></div><div class="bar-track thin"><div class="bar" style="width:${r.b / mx * 100}%;background:${drillMode === 'sales' ? '#d9895e' : '#8fb3a5'}"></div></div></div><span class="num">${man(r.a)}<span class="sub">${man(r.b)}</span></span></div>`).join('') || '<div class="muted">対象者がいません</div>'}
+    </div>`; })()}
   <div class="tablewrap"><table><thead><tr>${head}</tr></thead><tbody>${rows || '<tr><td colspan="9" class="empty">対象者がいません</td></tr>'}${foot}</tbody></table></div>
-  <p class="muted">行をクリックすると、その人の案件・工事の内訳が開きます。内訳の行をクリックすると案件照会を開きます。${note}</p>`;
+  <p class="muted">行(または比較グラフの棒)をクリックすると、その人の案件・工事の内訳が開き、上の「部隊別 見込み/受注」「月別 出来高請求額」のグラフもその人の数字に切り替わります。もう一度クリックすると全体に戻ります。内訳の行をクリックすると案件照会を開きます。${note}</p>`;
 }
 function vDash() {
   const open = S.deals.filter(dealOpen);
@@ -1111,9 +1131,10 @@ function vDash() {
   const unpaid = S.orders.reduce((a, o) => a + o.amount - ordPaid(o), 0);
   const won = S.deals.filter(d => d.status === '受注').length, lost = S.deals.filter(d => d.status === '失注').length;
   const gross = contractTotal - ordered;
+  const sel = drillSel(), selP = S.projects.filter(p => selProj(sel, p)), selPid = new Set(selP.map(p => p.id));
   const teamRows = TEAMS.map(t => {
-    const pl = open.filter(d => d.team === t).reduce((a, d) => { const e = latestEstimate(d.id); return a + (e ? estCalc(e).net : 0); }, 0);
-    const wn = S.projects.filter(p => dealOf(p.dealId).team === t).reduce((a, p) => a + p.contract, 0);
+    const pl = open.filter(d => d.team === t && selDeal(sel, d)).reduce((a, d) => { const e = latestEstimate(d.id); return a + (e ? estCalc(e).net : 0); }, 0);
+    const wn = selP.filter(p => dealOf(p.dealId).team === t).reduce((a, p) => a + p.contract, 0);
     return {t, pl, wn};
   });
   const tmax = Math.max(1, ...teamRows.flatMap(r => [r.pl, r.wn]));
@@ -1122,7 +1143,7 @@ function vDash() {
     <div class="bar-row"><span><span class="muted">　　　　 受注</span></span><div class="bar-track"><div class="bar" style="width:${r.wn / tmax * 100}%;background:var(--accent2)"></div></div><span class="num">${man(r.wn)}</span></div>`).join('');
   const now = new Date(); const months = [];
   for (let k = 5; k >= 0; k--) { const d = new Date(now.getFullYear(), now.getMonth() - k, 1); months.push(d.getFullYear() + '-' + pad(d.getMonth() + 1, 2)); }
-  const mv = months.map(m => S.invoices.filter(i => i.date.startsWith(m)).reduce((a, i) => a + i.amount, 0));
+  const mv = months.map(m => S.invoices.filter(i => i.date.startsWith(m) && selPid.has(i.projectId)).reduce((a, i) => a + i.amount, 0));
   const mmax = Math.max(1, ...mv);
   const monthHtml = months.map((m, i) => `<div class="vbar"><b>${mv[i] ? man(mv[i]) : ''}</b><div style="height:${mv[i] / mmax * 110}px"></div>${+m.slice(5)}月</div>`).join('');
   const al = [];
@@ -1146,9 +1167,10 @@ function vDash() {
     <div class="card"><div class="label">協力業者 未払残</div><div class="value">${man(unpaid)}</div><div class="note">発注額 − 支払済額</div></div>
     <div class="card"><div class="label">粗利見込み</div><div class="value">${man(gross)}</div><div class="note">粗利率 ${contractTotal ? (gross / contractTotal * 100).toFixed(1) : '0.0'}%</div></div>
   </div>
+  <div class="chart-sel${sel ? ' on' : ''}"><span>グラフの表示:<b>${esc(selLabel(sel))}</b></span>${sel ? `<button class="small" onclick="drillOpen='';render()">全体に戻す</button><span class="muted">下の実績ドリルダウンで選んだ担当者の数字です</span>` : '<span class="muted">下の実績ドリルダウンで担当者の行(またはグラフ)をクリックすると、その人の数字に切り替わります</span>'}</div>
   <div class="two">
-    <div class="panel"><h3 style="margin-top:0">部隊別 見込み/受注</h3><div class="legend"><span><i style="background:#d9895e"></i>見込み(商談中)</span><span><i style="background:var(--accent2)"></i>受注</span></div>${teamHtml}</div>
-    <div class="panel"><h3 style="margin-top:0">月別 出来高請求額(税抜)</h3><div class="vbars">${monthHtml}</div></div>
+    <div class="panel${sel ? ' sel-panel' : ''}"><h3 style="margin-top:0">部隊別 見込み/受注${sel ? `<span class="chart-who">${esc(sel.name)}</span>` : ''}</h3><div class="legend"><span><i style="background:#d9895e"></i>見込み(商談中)</span><span><i style="background:var(--accent2)"></i>受注</span></div>${teamHtml}${sel && sel.mode === 'foreman' ? '<p class="muted" style="margin:6px 0 0">※職長には商談中の見込みはありません(担当している受注工事の契約金額のみ)</p>' : ''}</div>
+    <div class="panel${sel ? ' sel-panel' : ''}"><h3 style="margin-top:0">月別 出来高請求額(税抜)${sel ? `<span class="chart-who">${esc(sel.name)}</span>` : ''}</h3><div class="vbars">${monthHtml}</div>${sel ? `<p class="muted" style="margin:6px 0 0">※${esc(sel.name)}さんが${sel.mode === 'sales' ? '営業担当' : '施工担当(職長)'}の工事の請求額</p>` : ''}</div>
   </div>
   ${vDrill()}
   ${vGantt('dash')}
