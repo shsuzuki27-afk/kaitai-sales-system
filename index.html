@@ -380,61 +380,61 @@ function sample() {
   return {
     settings: {numbering: {rule: 'monthly', fiscalStartMonth: 6, baseYear: 2026, basePeriod: 19, locked: false, lockedAt: ''}},
     branches: [
-      {code:'A', name:'本社', addr:'〒300-0000 茨城県架空市サンプル町1-2-3', tel:'TEL 000-000-0000'},
-      {code:'T', name:'東京支店', addr:'〒100-0000 東京都架空区サンプル1-1-1', tel:'TEL 00-0000-0000'}
+      {code:'B', name:'大阪本社', addr:'〒530-0000 大阪府架空市サンプル町1-2-3', tel:'TEL 00-0000-0000'},
+      {code:'M', name:'茨城支店', addr:'〒300-0000 茨城県架空市サンプル町4-5-6', tel:'TEL 000-000-0000'}
     ],
     seq: {'2610': 4, '2611': 7, '2612': 2},
     users: [
-      {id:'u1', loginId:'admin', name:'山田 管理', role:'管理者', branch:'A', active:true, created:'2026-07-01', pw:'demo1234'},
-      {id:'u2', loginId:'suzuki', name:'鈴木', role:'営業スタッフ', branch:'A', active:true, created:'2026-07-01', pw:'demo1234'},
-      {id:'u3', loginId:'takahashi', name:'高橋', role:'営業スタッフ', branch:'T', active:true, created:'2026-07-01', pw:'demo1234'},
-      {id:'u4', loginId:'ito', name:'伊藤', role:'営業スタッフ', branch:'A', active:true, created:'2026-07-01', pw:'demo1234'},
-      {id:'u5', loginId:'nakamura', name:'中村', role:'営業スタッフ', branch:'A', active:true, created:'2026-07-01', pw:'demo1234'},
-      {id:'u6', loginId:'kobayashi', name:'小林', role:'職長', branch:'A', active:true, created:'2026-07-01', pw:'demo1234', managerId:'u1'},
-      {id:'u7', loginId:'kato', name:'加藤', role:'職長', branch:'A', active:true, created:'2026-07-01', pw:'demo1234', managerId:'u1'},
-      {id:'u8', loginId:'kimura', name:'木村', role:'作業員', branch:'A', active:true, created:'2026-07-01', pw:'demo1234'},
-      {id:'u9', loginId:'sasaki', name:'佐々木', role:'事務スタッフ', branch:'A', active:true, created:'2026-07-01', pw:'demo1234'},
-      {id:'u11', loginId:'watanabe', name:'渡辺', role:'職長', branch:'A', active:true, created:'2026-12-01', pw:'demo1234', managerId:'u1'},
-      {id:'u10', loginId:'mori', name:'森 役員', role:'役員', branch:'A', active:true, created:'2026-07-01', pw:'demo1234'}
+      {id:'u1', loginId:'admin', name:'山田 管理', role:'管理者', branch:'B', active:true, created:'2026-07-01', pw:'demo1234'},
+      {id:'u2', loginId:'suzuki', name:'鈴木', role:'営業スタッフ', branch:'B', active:true, created:'2026-07-01', pw:'demo1234'},
+      {id:'u3', loginId:'takahashi', name:'高橋', role:'営業スタッフ', branch:'M', active:true, created:'2026-07-01', pw:'demo1234'},
+      {id:'u4', loginId:'ito', name:'伊藤', role:'営業スタッフ', branch:'B', active:true, created:'2026-07-01', pw:'demo1234'},
+      {id:'u5', loginId:'nakamura', name:'中村', role:'営業スタッフ', branch:'B', active:true, created:'2026-07-01', pw:'demo1234'},
+      {id:'u6', loginId:'kobayashi', name:'小林', role:'職長', branch:'B', active:true, created:'2026-07-01', pw:'demo1234', managerId:'u1'},
+      {id:'u7', loginId:'kato', name:'加藤', role:'職長', branch:'B', active:true, created:'2026-07-01', pw:'demo1234', managerId:'u1'},
+      {id:'u8', loginId:'kimura', name:'木村', role:'作業員', branch:'B', active:true, created:'2026-07-01', pw:'demo1234'},
+      {id:'u9', loginId:'sasaki', name:'佐々木', role:'事務スタッフ', branch:'B', active:true, created:'2026-07-01', pw:'demo1234'},
+      {id:'u11', loginId:'watanabe', name:'渡辺', role:'職長', branch:'B', active:true, created:'2026-12-01', pw:'demo1234', managerId:'u1'},
+      {id:'u10', loginId:'mori', name:'森 役員', role:'役員', branch:'B', active:true, created:'2026-07-01', pw:'demo1234'}
     ],
     deals: [
-      {id:'d1', no:'A2154', legacy:true, branch:'A', customer:'佐藤 一郎 様', title:'佐藤様邸 解体工事', address:'架空市みどり町2-5', structure:'木造', area:120, team:'小規模解体', owner:'鈴木', source:'紹介', status:'受注', prob:'A', created:'2026-08-20', note:'建替えのため。隣家との距離が近い', start:'2026-10-05', end:'2026-11-10'},
-      {id:'d2', no:'T2036', legacy:true, branch:'T', customer:'株式会社サンプル不動産', title:'旧社員寮 解体工事', address:'架空市港南3-1', structure:'RC造', area:1200, team:'大規模・公共', owner:'高橋', source:'不動産会社', status:'受注', prob:'A', created:'2026-07-10', note:'4階建。跡地は分譲予定', start:'2026-09-01', end:'2027-01-31'},
-      {id:'d6', no:'A2161', legacy:true, branch:'A', customer:'渡辺 健 様', title:'店舗 内装解体', address:'架空市駅前2-9', structure:'内装のみ', area:60, team:'小規模解体', owner:'中村', source:'Web問合せ', status:'失注', prob:'C', created:'2026-09-05', note:'価格で他社に決定'},
-      {id:'d5', no:'A2610001', branch:'A', customer:'有限会社サンプル商事', title:'資材倉庫 解体工事', address:'架空市工業団地5', structure:'S造', area:300, team:'小規模解体', owner:'鈴木', source:'リピート', status:'見積提出', prob:'B', created:'2026-10-20', note:'11/10 値引き要望を受けて再見積', start:'2026-12-07', end:'2026-12-25'},
-      {id:'d3', no:'A2611001', branch:'A', customer:'架空市 契約検査課', title:'旧公民館 解体工事(一般競争入札)', address:'架空市本町1-1', structure:'RC造', area:1800, team:'大規模・公共', owner:'高橋', source:'入札', status:'見積提出', prob:'B', created:'2026-11-02', note:'開札 12月上旬予定', start:'2027-01-10', end:'2027-03-31'},
-      {id:'d8', no:'T2611002', branch:'T', customer:'株式会社サンプル工業', title:'東京事務所 内装解体', address:'架空区みなと4-4', structure:'内装のみ', area:200, team:'小規模解体', owner:'高橋', source:'Web問合せ', status:'失注', prob:'C', created:'2026-11-06', note:'工期が合わず失注(番号は欠番)'},
+      {id:'d1', no:'B2154', legacy:true, branch:'B', customer:'佐藤 一郎 様', title:'佐藤様邸 解体工事', address:'架空市みどり町2-5', structure:'木造', area:120, team:'小規模解体', owner:'鈴木', source:'紹介', status:'受注', prob:'A', created:'2026-08-20', note:'建替えのため。隣家との距離が近い', start:'2026-10-05', end:'2026-11-10'},
+      {id:'d2', no:'M2036', legacy:true, branch:'M', customer:'株式会社サンプル不動産', title:'旧社員寮 解体工事', address:'架空市港南3-1', structure:'RC造', area:1200, team:'大規模・公共', owner:'高橋', source:'不動産会社', status:'受注', prob:'A', created:'2026-07-10', note:'4階建。跡地は分譲予定', start:'2026-09-01', end:'2027-01-31'},
+      {id:'d6', no:'B2161', legacy:true, branch:'B', customer:'渡辺 健 様', title:'店舗 内装解体', address:'架空市駅前2-9', structure:'内装のみ', area:60, team:'小規模解体', owner:'中村', source:'Web問合せ', status:'失注', prob:'C', created:'2026-09-05', note:'価格で他社に決定'},
+      {id:'d5', no:'B2610001', branch:'B', customer:'有限会社サンプル商事', title:'資材倉庫 解体工事', address:'架空市工業団地5', structure:'S造', area:300, team:'小規模解体', owner:'鈴木', source:'リピート', status:'見積提出', prob:'B', created:'2026-10-20', note:'11/10 値引き要望を受けて再見積', start:'2026-12-07', end:'2026-12-25'},
+      {id:'d3', no:'B2611001', branch:'B', customer:'架空市 契約検査課', title:'旧公民館 解体工事(一般競争入札)', address:'架空市本町1-1', structure:'RC造', area:1800, team:'大規模・公共', owner:'高橋', source:'入札', status:'見積提出', prob:'B', created:'2026-11-02', note:'開札 12月上旬予定', start:'2027-01-10', end:'2027-03-31'},
+      {id:'d8', no:'M2611002', branch:'M', customer:'株式会社サンプル工業', title:'水戸事務所 内装解体', address:'架空市みなと4-4', structure:'内装のみ', area:200, team:'小規模解体', owner:'高橋', source:'Web問合せ', status:'失注', prob:'C', created:'2026-11-06', note:'工期が合わず失注(番号は欠番)'},
       {id:'d4', no:'', branch:'', customer:'田中 花子 様', title:'空き家 解体工事', address:'架空市さくら台8-12', structure:'木造', area:80, team:'小規模解体', owner:'伊藤', source:'Web問合せ', status:'見込み', prob:'A', created:'2026-11-12', note:'現地調査 11/28 予定。補助金の利用を検討中', start:'2027-01-15', end:'2027-02-05'},
-      {id:'d9', no:'A2611003', branch:'A', customer:'小川 誠 様', title:'小川様邸 解体工事', address:'架空市あおば台3-7', structure:'木造', area:140, team:'小規模解体', owner:'伊藤', source:'紹介', status:'受注', prob:'A', created:'2026-11-20', note:'年明けに新築着工予定。前面道路が狭く4t車まで', start:'2026-12-14', end:'2027-01-08'},
-      {id:'d10', no:'A2611004', branch:'A', customer:'株式会社サンプル商会', title:'旧倉庫・事務所棟 解体工事', address:'架空市港町6-2', structure:'S造', area:450, team:'小規模解体', owner:'中村', source:'リピート', status:'受注', prob:'A', created:'2026-11-26', note:'倉庫内の残置物撤去を含む', start:'2026-12-21', end:'2027-02-10'},
-      {id:'d11', no:'A2610002', branch:'A', customer:'中島 健一 様', title:'中島様邸 解体工事', address:'架空市みずほ台5-8', structure:'木造', area:110, team:'小規模解体', owner:'鈴木', source:'紹介', status:'受注', prob:'A', created:'2026-10-03', note:'', start:'2026-11-24', end:'2026-12-04'},
-      {id:'d12', no:'T2610003', branch:'T', customer:'株式会社サンプル物流', title:'倉庫棟 解体工事(S造)', address:'架空市臨海2-14', structure:'S造', area:820, team:'大規模・公共', owner:'高橋', source:'不動産会社', status:'受注', prob:'A', created:'2026-10-09', note:'', start:'2026-12-01', end:'2026-12-26'},
-      {id:'d13', no:'A2610004', branch:'A', customer:'株式会社サンプル住宅', title:'木造アパート 解体工事', address:'架空市さかえ町1-22', structure:'木造', area:260, team:'小規模解体', owner:'伊藤', source:'リピート', status:'受注', prob:'A', created:'2026-10-21', note:'', start:'2026-12-07', end:'2026-12-28'},
-      {id:'d14', no:'A2611005', branch:'A', customer:'大西 隆 様', title:'店舗併用住宅 解体工事', address:'架空市本町3-6', structure:'木造・一部S造', area:150, team:'小規模解体', owner:'中村', source:'Web問合せ', status:'受注', prob:'A', created:'2026-11-04', note:'', start:'2026-12-22', end:'2027-01-15'},
-      {id:'d15', no:'T2611006', branch:'T', customer:'架空県 住宅供給公社', title:'旧研修所 解体工事(RC造)', address:'架空市北丘7-1', structure:'RC造', area:1500, team:'大規模・公共', owner:'高橋', source:'入札', status:'受注', prob:'A', created:'2026-11-05', note:'', start:'2027-01-12', end:'2027-03-19'},
-      {id:'d16', no:'A2611007', branch:'A', customer:'石川 様', title:'車庫・物置 解体', address:'架空市ひばり野2-9', structure:'その他', area:30, team:'小規模解体', owner:'中村', source:'紹介', status:'受注', prob:'A', created:'2026-11-14', note:'', start:'2026-12-08', end:'2026-12-11'},
-      {id:'d17', no:'A2612001', branch:'A', customer:'森田 様', title:'空き家 解体工事(補助金利用)', address:'架空市わかば台4-3', structure:'木造', area:90, team:'小規模解体', owner:'伊藤', source:'Web問合せ', status:'受注', prob:'A', created:'2026-11-16', note:'', start:'2026-12-15', end:'2026-12-25'},
-      {id:'d18', no:'A2612002', branch:'A', customer:'株式会社サンプル製作所', title:'工場付属棟 解体工事', address:'架空市工業団地2', structure:'S造', area:480, team:'小規模解体', owner:'鈴木', source:'リピート', status:'受注', prob:'A', created:'2026-11-20', note:'', start:'2027-01-06', end:'2027-01-29'},
+      {id:'d9', no:'B2611003', branch:'B', customer:'小川 誠 様', title:'小川様邸 解体工事', address:'架空市あおば台3-7', structure:'木造', area:140, team:'小規模解体', owner:'伊藤', source:'紹介', status:'受注', prob:'A', created:'2026-11-20', note:'年明けに新築着工予定。前面道路が狭く4t車まで', start:'2026-12-14', end:'2027-01-08'},
+      {id:'d10', no:'B2611004', branch:'B', customer:'株式会社サンプル商会', title:'旧倉庫・事務所棟 解体工事', address:'架空市港町6-2', structure:'S造', area:450, team:'小規模解体', owner:'中村', source:'リピート', status:'受注', prob:'A', created:'2026-11-26', note:'倉庫内の残置物撤去を含む', start:'2026-12-21', end:'2027-02-10'},
+      {id:'d11', no:'B2610002', branch:'B', customer:'中島 健一 様', title:'中島様邸 解体工事', address:'架空市みずほ台5-8', structure:'木造', area:110, team:'小規模解体', owner:'鈴木', source:'紹介', status:'受注', prob:'A', created:'2026-10-03', note:'', start:'2026-11-24', end:'2026-12-04'},
+      {id:'d12', no:'M2610003', branch:'M', customer:'株式会社サンプル物流', title:'倉庫棟 解体工事(S造)', address:'架空市臨海2-14', structure:'S造', area:820, team:'大規模・公共', owner:'高橋', source:'不動産会社', status:'受注', prob:'A', created:'2026-10-09', note:'', start:'2026-12-01', end:'2026-12-26'},
+      {id:'d13', no:'B2610004', branch:'B', customer:'株式会社サンプル住宅', title:'木造アパート 解体工事', address:'架空市さかえ町1-22', structure:'木造', area:260, team:'小規模解体', owner:'伊藤', source:'リピート', status:'受注', prob:'A', created:'2026-10-21', note:'', start:'2026-12-07', end:'2026-12-28'},
+      {id:'d14', no:'B2611005', branch:'B', customer:'大西 隆 様', title:'店舗併用住宅 解体工事', address:'架空市本町3-6', structure:'木造・一部S造', area:150, team:'小規模解体', owner:'中村', source:'Web問合せ', status:'受注', prob:'A', created:'2026-11-04', note:'', start:'2026-12-22', end:'2027-01-15'},
+      {id:'d15', no:'M2611006', branch:'M', customer:'架空県 住宅供給公社', title:'旧研修所 解体工事(RC造)', address:'架空市北丘7-1', structure:'RC造', area:1500, team:'大規模・公共', owner:'高橋', source:'入札', status:'受注', prob:'A', created:'2026-11-05', note:'', start:'2027-01-12', end:'2027-03-19'},
+      {id:'d16', no:'B2611007', branch:'B', customer:'石川 様', title:'車庫・物置 解体', address:'架空市ひばり野2-9', structure:'その他', area:30, team:'小規模解体', owner:'中村', source:'紹介', status:'受注', prob:'A', created:'2026-11-14', note:'', start:'2026-12-08', end:'2026-12-11'},
+      {id:'d17', no:'B2612001', branch:'B', customer:'森田 様', title:'空き家 解体工事(補助金利用)', address:'架空市わかば台4-3', structure:'木造', area:90, team:'小規模解体', owner:'伊藤', source:'Web問合せ', status:'受注', prob:'A', created:'2026-11-16', note:'', start:'2026-12-15', end:'2026-12-25'},
+      {id:'d18', no:'B2612002', branch:'B', customer:'株式会社サンプル製作所', title:'工場付属棟 解体工事', address:'架空市工業団地2', structure:'S造', area:480, team:'小規模解体', owner:'鈴木', source:'リピート', status:'受注', prob:'A', created:'2026-11-20', note:'', start:'2027-01-06', end:'2027-01-29'},
       {id:'d7', no:'', branch:'', customer:'山本 様', title:'物置・ブロック塀 撤去', address:'架空市ひばり野4-3', structure:'その他', area:15, team:'小規模解体', owner:'中村', source:'紹介', status:'見込み', prob:'C', created:'2026-11-18', note:''}
     ],
     estimates: [
-      {id:'e1', dealId:'d1', no:'A2154', ver:0, legacy:true, branch:'A', createdAt:'2026-08-28', issued:'2026-08-28', validDays:30, expenseRate:8, status:'受注', adopted:true, createdBy:'鈴木', items:[it('仮設工事','仮設工事(足場・養生シート)','式',1,280000),it('解体工事','建物解体(木造)','㎡',120,8000),it('解体工事','基礎撤去','式',1,250000),it('産廃処分','産廃処分(木くず)','㎥',30,9000),it('産廃処分','産廃処分(がれき類)','t',40,4500),it('付帯工事','整地','㎡',120,500)]},
-      {id:'e2', dealId:'d2', no:'T2036', ver:0, legacy:true, branch:'T', createdAt:'2026-07-30', issued:'2026-07-30', validDays:30, expenseRate:7, status:'受注', adopted:true, createdBy:'高橋', items:[it('仮設工事','仮設工事(足場・養生・防音パネル)','式',1,3800000),it('解体工事','建物解体(RC造)','㎡',1200,18000),it('付帯工事','アスベスト事前調査・分析','式',1,600000),it('産廃処分','産廃処分(コンクリートがら)','t',900,3500),it('産廃処分','産廃処分(混合廃棄物)','㎥',60,18000),it('付帯工事','整地','式',1,770000)]},
-      {id:'e5', dealId:'d6', no:'A2161', ver:0, legacy:true, branch:'A', createdAt:'2026-09-10', issued:'2026-09-10', validDays:30, expenseRate:8, status:'失注', createdBy:'中村', items:[it('解体工事','内装解体','㎡',60,4000),it('産廃処分','産廃処分(混合廃棄物)','㎥',12,18000)]},
-      {id:'e4', dealId:'d5', no:'A2610001-01', ver:1, branch:'A', createdAt:'2026-10-27', issued:'2026-10-27', validDays:30, expenseRate:8, status:'提出済', createdBy:'鈴木', items:[it('仮設工事','仮設工事(養生シート)','式',1,350000),it('解体工事','建物解体(S造)','㎡',300,9500),it('産廃処分','産廃処分(混合廃棄物)','㎥',20,18000),it('付帯工事','整地','㎡',300,500)]},
-      {id:'e4b', dealId:'d5', no:'A2610001-02', ver:2, branch:'A', createdAt:'2026-11-10', issued:'2026-11-10', validDays:30, expenseRate:6, status:'提出済', createdBy:'鈴木', items:[it('仮設工事','仮設工事(養生シート)','式',1,320000),it('解体工事','建物解体(S造)','㎡',300,9000),it('産廃処分','産廃処分(混合廃棄物)','㎥',20,17000),it('付帯工事','整地','㎡',300,500)]},
-      {id:'e3', dealId:'d3', no:'A2611001-01', ver:1, branch:'A', createdAt:'2026-11-05', issued:'2026-11-05', validDays:60, expenseRate:6, status:'提出済', createdBy:'高橋', items:[it('仮設工事','仮設工事','式',1,5200000),it('解体工事','建物解体(RC造)','㎡',1800,19000),it('解体工事','基礎・杭撤去','式',1,4500000),it('産廃処分','産廃処分(コンクリートがら)','t',1400,3500),it('産廃処分','産廃処分(混合廃棄物)','㎥',80,18000)]},
-      {id:'e7', dealId:'d9', no:'A2611003-01', ver:1, branch:'A', createdAt:'2026-11-22', issued:'2026-11-22', validDays:30, expenseRate:8, status:'受注', adopted:true, createdBy:'伊藤', items:[it('仮設工事','仮設工事(足場・養生シート)','式',1,300000),it('解体工事','建物解体(木造)','㎡',140,8000),it('解体工事','基礎撤去','式',1,280000),it('産廃処分','産廃処分(混合廃棄物)','㎥',25,18000)]},
-      {id:'e8', dealId:'d10', no:'A2611004-01', ver:1, branch:'A', createdAt:'2026-11-28', issued:'2026-11-28', validDays:30, expenseRate:7, status:'受注', adopted:true, createdBy:'中村', items:[it('仮設工事','仮設工事(足場・養生)','式',1,650000),it('解体工事','建物解体(S造)','㎡',450,9500),it('産廃処分','産廃処分(混合廃棄物)','㎥',40,17000),it('付帯工事','整地','㎡',600,500)]},
-      {id:'e11', dealId:'d11', no:'A2610002-01', ver:1, branch:'A', createdAt:'2026-10-08', issued:'2026-10-08', validDays:30, expenseRate:8, status:'受注', adopted:true, createdBy:'鈴木', items:[it('仮設工事','仮設工事(足場・養生シート)','式',1,250000),it('解体工事','建物解体(木造)','㎡',110,8000),it('解体工事','基礎撤去','式',1,220000),it('産廃処分','産廃処分(混合廃棄物)','㎥',18,18000)]},
-      {id:'e12', dealId:'d12', no:'T2610003-01', ver:1, branch:'T', createdAt:'2026-10-20', issued:'2026-10-20', validDays:30, expenseRate:7, status:'受注', adopted:true, createdBy:'高橋', items:[it('仮設工事','仮設工事(防音パネル・養生)','式',1,900000),it('解体工事','建物解体(S造)','㎡',820,7500),it('産廃処分','産廃処分(混合廃棄物)','㎥',60,17000),it('付帯工事','土間コンクリート撤去','㎡',600,1500)]},
-      {id:'e13', dealId:'d13', no:'A2610004-01', ver:1, branch:'A', createdAt:'2026-10-26', issued:'2026-10-26', validDays:30, expenseRate:8, status:'受注', adopted:true, createdBy:'伊藤', items:[it('仮設工事','仮設工事(足場・養生シート)','式',1,420000),it('解体工事','建物解体(木造2階建)','㎡',260,8500),it('産廃処分','産廃処分(混合廃棄物)','㎥',35,18000),it('付帯工事','ブロック塀撤去','m',24,6000)]},
-      {id:'e14', dealId:'d14', no:'A2611005-01', ver:1, branch:'A', createdAt:'2026-11-10', issued:'2026-11-10', validDays:30, expenseRate:8, status:'受注', adopted:true, createdBy:'中村', items:[it('仮設工事','仮設工事(足場・養生シート)','式',1,300000),it('解体工事','建物解体(木造・一部S造)','㎡',150,9500),it('付帯工事','アスベスト事前調査','式',1,180000),it('産廃処分','産廃処分(混合廃棄物)','㎥',25,18000)]},
-      {id:'e15', dealId:'d15', no:'T2611006-01', ver:1, branch:'T', createdAt:'2026-11-12', issued:'2026-11-12', validDays:30, expenseRate:6, status:'受注', adopted:true, createdBy:'高橋', items:[it('仮設工事','仮設工事(足場・防音パネル)','式',1,3800000),it('解体工事','建物解体(RC造)','㎡',1500,13000),it('産廃処分','産廃処分(コンクリートがら)','t',1100,2500),it('付帯工事','アスベスト除去','式',1,1500000)]},
-      {id:'e16', dealId:'d16', no:'A2611007-01', ver:1, branch:'A', createdAt:'2026-11-18', issued:'2026-11-18', validDays:30, expenseRate:8, status:'受注', adopted:true, createdBy:'中村', items:[it('解体工事','車庫・物置 解体','式',1,420000),it('産廃処分','産廃処分(混合廃棄物)','㎥',6,18000),it('付帯工事','整地','㎡',40,500)]},
-      {id:'e17', dealId:'d17', no:'A2612001-01', ver:1, branch:'A', createdAt:'2026-12-01', issued:'2026-12-01', validDays:30, expenseRate:8, status:'受注', adopted:true, createdBy:'伊藤', items:[it('仮設工事','仮設工事(養生シート)','式',1,180000),it('解体工事','建物解体(木造)','㎡',90,8000),it('産廃処分','産廃処分(混合廃棄物)','㎥',14,18000)]},
-      {id:'e18', dealId:'d18', no:'A2612002-01', ver:1, branch:'A', createdAt:'2026-12-02', issued:'2026-12-02', validDays:30, expenseRate:7, status:'受注', adopted:true, createdBy:'鈴木', items:[it('仮設工事','仮設工事(養生)','式',1,450000),it('解体工事','建物解体(S造)','㎡',480,8000),it('産廃処分','産廃処分(混合廃棄物)','㎥',30,17000),it('付帯工事','機械基礎撤去','式',1,600000)]},
-      {id:'e6', dealId:'d8', no:'T2611002-01', ver:1, branch:'T', createdAt:'2026-11-08', issued:'2026-11-12', validDays:30, expenseRate:8, status:'失注', createdBy:'高橋', items:[it('仮設工事','養生','式',1,60000),it('解体工事','内装解体','㎡',200,4000),it('産廃処分','産廃処分(混合廃棄物)','㎥',30,18000)]}
+      {id:'e1', dealId:'d1', no:'B2154', ver:0, legacy:true, branch:'B', createdAt:'2026-08-28', issued:'2026-08-28', validDays:30, expenseRate:8, status:'受注', adopted:true, createdBy:'鈴木', items:[it('仮設工事','仮設工事(足場・養生シート)','式',1,280000),it('解体工事','建物解体(木造)','㎡',120,8000),it('解体工事','基礎撤去','式',1,250000),it('産廃処分','産廃処分(木くず)','㎥',30,9000),it('産廃処分','産廃処分(がれき類)','t',40,4500),it('付帯工事','整地','㎡',120,500)]},
+      {id:'e2', dealId:'d2', no:'M2036', ver:0, legacy:true, branch:'M', createdAt:'2026-07-30', issued:'2026-07-30', validDays:30, expenseRate:7, status:'受注', adopted:true, createdBy:'高橋', items:[it('仮設工事','仮設工事(足場・養生・防音パネル)','式',1,3800000),it('解体工事','建物解体(RC造)','㎡',1200,18000),it('付帯工事','アスベスト事前調査・分析','式',1,600000),it('産廃処分','産廃処分(コンクリートがら)','t',900,3500),it('産廃処分','産廃処分(混合廃棄物)','㎥',60,18000),it('付帯工事','整地','式',1,770000)]},
+      {id:'e5', dealId:'d6', no:'B2161', ver:0, legacy:true, branch:'B', createdAt:'2026-09-10', issued:'2026-09-10', validDays:30, expenseRate:8, status:'失注', createdBy:'中村', items:[it('解体工事','内装解体','㎡',60,4000),it('産廃処分','産廃処分(混合廃棄物)','㎥',12,18000)]},
+      {id:'e4', dealId:'d5', no:'B2610001-01', ver:1, branch:'B', createdAt:'2026-10-27', issued:'2026-10-27', validDays:30, expenseRate:8, status:'提出済', createdBy:'鈴木', items:[it('仮設工事','仮設工事(養生シート)','式',1,350000),it('解体工事','建物解体(S造)','㎡',300,9500),it('産廃処分','産廃処分(混合廃棄物)','㎥',20,18000),it('付帯工事','整地','㎡',300,500)]},
+      {id:'e4b', dealId:'d5', no:'B2610001-02', ver:2, branch:'B', createdAt:'2026-11-10', issued:'2026-11-10', validDays:30, expenseRate:6, status:'提出済', createdBy:'鈴木', items:[it('仮設工事','仮設工事(養生シート)','式',1,320000),it('解体工事','建物解体(S造)','㎡',300,9000),it('産廃処分','産廃処分(混合廃棄物)','㎥',20,17000),it('付帯工事','整地','㎡',300,500)]},
+      {id:'e3', dealId:'d3', no:'B2611001-01', ver:1, branch:'B', createdAt:'2026-11-05', issued:'2026-11-05', validDays:60, expenseRate:6, status:'提出済', createdBy:'高橋', items:[it('仮設工事','仮設工事','式',1,5200000),it('解体工事','建物解体(RC造)','㎡',1800,19000),it('解体工事','基礎・杭撤去','式',1,4500000),it('産廃処分','産廃処分(コンクリートがら)','t',1400,3500),it('産廃処分','産廃処分(混合廃棄物)','㎥',80,18000)]},
+      {id:'e7', dealId:'d9', no:'B2611003-01', ver:1, branch:'B', createdAt:'2026-11-22', issued:'2026-11-22', validDays:30, expenseRate:8, status:'受注', adopted:true, createdBy:'伊藤', items:[it('仮設工事','仮設工事(足場・養生シート)','式',1,300000),it('解体工事','建物解体(木造)','㎡',140,8000),it('解体工事','基礎撤去','式',1,280000),it('産廃処分','産廃処分(混合廃棄物)','㎥',25,18000)]},
+      {id:'e8', dealId:'d10', no:'B2611004-01', ver:1, branch:'B', createdAt:'2026-11-28', issued:'2026-11-28', validDays:30, expenseRate:7, status:'受注', adopted:true, createdBy:'中村', items:[it('仮設工事','仮設工事(足場・養生)','式',1,650000),it('解体工事','建物解体(S造)','㎡',450,9500),it('産廃処分','産廃処分(混合廃棄物)','㎥',40,17000),it('付帯工事','整地','㎡',600,500)]},
+      {id:'e11', dealId:'d11', no:'B2610002-01', ver:1, branch:'B', createdAt:'2026-10-08', issued:'2026-10-08', validDays:30, expenseRate:8, status:'受注', adopted:true, createdBy:'鈴木', items:[it('仮設工事','仮設工事(足場・養生シート)','式',1,250000),it('解体工事','建物解体(木造)','㎡',110,8000),it('解体工事','基礎撤去','式',1,220000),it('産廃処分','産廃処分(混合廃棄物)','㎥',18,18000)]},
+      {id:'e12', dealId:'d12', no:'M2610003-01', ver:1, branch:'M', createdAt:'2026-10-20', issued:'2026-10-20', validDays:30, expenseRate:7, status:'受注', adopted:true, createdBy:'高橋', items:[it('仮設工事','仮設工事(防音パネル・養生)','式',1,900000),it('解体工事','建物解体(S造)','㎡',820,7500),it('産廃処分','産廃処分(混合廃棄物)','㎥',60,17000),it('付帯工事','土間コンクリート撤去','㎡',600,1500)]},
+      {id:'e13', dealId:'d13', no:'B2610004-01', ver:1, branch:'B', createdAt:'2026-10-26', issued:'2026-10-26', validDays:30, expenseRate:8, status:'受注', adopted:true, createdBy:'伊藤', items:[it('仮設工事','仮設工事(足場・養生シート)','式',1,420000),it('解体工事','建物解体(木造2階建)','㎡',260,8500),it('産廃処分','産廃処分(混合廃棄物)','㎥',35,18000),it('付帯工事','ブロック塀撤去','m',24,6000)]},
+      {id:'e14', dealId:'d14', no:'B2611005-01', ver:1, branch:'B', createdAt:'2026-11-10', issued:'2026-11-10', validDays:30, expenseRate:8, status:'受注', adopted:true, createdBy:'中村', items:[it('仮設工事','仮設工事(足場・養生シート)','式',1,300000),it('解体工事','建物解体(木造・一部S造)','㎡',150,9500),it('付帯工事','アスベスト事前調査','式',1,180000),it('産廃処分','産廃処分(混合廃棄物)','㎥',25,18000)]},
+      {id:'e15', dealId:'d15', no:'M2611006-01', ver:1, branch:'M', createdAt:'2026-11-12', issued:'2026-11-12', validDays:30, expenseRate:6, status:'受注', adopted:true, createdBy:'高橋', items:[it('仮設工事','仮設工事(足場・防音パネル)','式',1,3800000),it('解体工事','建物解体(RC造)','㎡',1500,13000),it('産廃処分','産廃処分(コンクリートがら)','t',1100,2500),it('付帯工事','アスベスト除去','式',1,1500000)]},
+      {id:'e16', dealId:'d16', no:'B2611007-01', ver:1, branch:'B', createdAt:'2026-11-18', issued:'2026-11-18', validDays:30, expenseRate:8, status:'受注', adopted:true, createdBy:'中村', items:[it('解体工事','車庫・物置 解体','式',1,420000),it('産廃処分','産廃処分(混合廃棄物)','㎥',6,18000),it('付帯工事','整地','㎡',40,500)]},
+      {id:'e17', dealId:'d17', no:'B2612001-01', ver:1, branch:'B', createdAt:'2026-12-01', issued:'2026-12-01', validDays:30, expenseRate:8, status:'受注', adopted:true, createdBy:'伊藤', items:[it('仮設工事','仮設工事(養生シート)','式',1,180000),it('解体工事','建物解体(木造)','㎡',90,8000),it('産廃処分','産廃処分(混合廃棄物)','㎥',14,18000)]},
+      {id:'e18', dealId:'d18', no:'B2612002-01', ver:1, branch:'B', createdAt:'2026-12-02', issued:'2026-12-02', validDays:30, expenseRate:7, status:'受注', adopted:true, createdBy:'鈴木', items:[it('仮設工事','仮設工事(養生)','式',1,450000),it('解体工事','建物解体(S造)','㎡',480,8000),it('産廃処分','産廃処分(混合廃棄物)','㎥',30,17000),it('付帯工事','機械基礎撤去','式',1,600000)]},
+      {id:'e6', dealId:'d8', no:'M2611002-01', ver:1, branch:'M', createdAt:'2026-11-08', issued:'2026-11-12', validDays:30, expenseRate:8, status:'失注', createdBy:'高橋', items:[it('仮設工事','養生','式',1,60000),it('解体工事','内装解体','㎡',200,4000),it('産廃処分','産廃処分(混合廃棄物)','㎥',30,18000)]}
     ],
     drafts: {},
     leaves: [
@@ -451,27 +451,27 @@ function sample() {
       off: {'2026-12-29':'年末年始休暇','2026-12-30':'年末年始休暇','2026-12-31':'年末年始休暇','2027-01-02':'年末年始休暇','2027-01-03':'年末年始休暇','2027-01-04':'年末年始休暇'},
       work: {'2026-12-27':'出勤日(年末の工程調整)'}, national: NATIONAL_SEED, nationalMeta: {source: '内蔵データ(内閣府「国民の祝日」CSVより 2025〜2027年)', fetchedAt: '', checkedAt: ''}},
     logs: [
-      {id:'l1', at:'2026-10-01 10:05', user:'小林', role:'職長', target:'工程会議', ref:'A2154', action:'変更', changes:[{label:'施工担当区分', before:'', after:'自社職長'}, {label:'施工担当', before:'', after:'小林'}, {label:'確定着工日', before:'', after:'2026-10-05'}, {label:'確定完工日', before:'', after:'2026-11-10'}]},
-      {id:'l2', at:'2026-10-03 16:40', user:'小林', role:'職長', target:'工程会議', ref:'A2154', action:'変更', changes:[{label:'確定着工日', before:'2026-10-05', after:'2026-10-06'}, {label:'工程メモ', before:'', after:'雨天で着工を1日順延'}]},
-      {id:'l3', at:'2026-11-05 11:20', user:'小林', role:'職長', target:'工程会議', ref:'A2154', action:'変更', changes:[{label:'確定完工日', before:'2026-11-10', after:'2026-11-12'}, {label:'工程メモ', before:'雨天で着工を1日順延', after:'雨天で2日延長'}]},
-      {id:'l4', at:'2026-11-10 14:02', user:'鈴木', role:'営業スタッフ', target:'見積', ref:'A2610001-02', action:'登録', changes:[{label:'明細(税抜合計)', before:'', after:'¥3,720,600'}, {label:'諸経費率', before:'', after:'6'}]},
-      {id:'l5', at:'2026-11-10 14:30', user:'鈴木', role:'営業スタッフ', target:'見積', ref:'A2610001-02', action:'発行', changes:[{label:'見積日', before:'', after:'2026-11-10'}, {label:'状態', before:'作成中', after:'提出済'}]},
-      {id:'l6', at:'2026-11-12 09:15', user:'高橋', role:'営業スタッフ', target:'案件', ref:'T2611002', action:'失注', changes:[{label:'状態', before:'見積提出', after:'失注'}]},
-      {id:'l7', at:'2026-11-16 09:30', user:'加藤', role:'職長', target:'工程会議', ref:'T2036', action:'変更', changes:[{label:'工程会議日', before:'2026-10-19', after:'2026-11-16'}, {label:'工程メモ', before:'躯体解体 5階→4階へ', after:'躯体解体 4階→3階へ。12月中旬にコンがら搬出のピーク'}]}
+      {id:'l1', at:'2026-10-01 10:05', user:'小林', role:'職長', target:'工程会議', ref:'B2154', action:'変更', changes:[{label:'施工担当区分', before:'', after:'自社職長'}, {label:'施工担当', before:'', after:'小林'}, {label:'確定着工日', before:'', after:'2026-10-05'}, {label:'確定完工日', before:'', after:'2026-11-10'}]},
+      {id:'l2', at:'2026-10-03 16:40', user:'小林', role:'職長', target:'工程会議', ref:'B2154', action:'変更', changes:[{label:'確定着工日', before:'2026-10-05', after:'2026-10-06'}, {label:'工程メモ', before:'', after:'雨天で着工を1日順延'}]},
+      {id:'l3', at:'2026-11-05 11:20', user:'小林', role:'職長', target:'工程会議', ref:'B2154', action:'変更', changes:[{label:'確定完工日', before:'2026-11-10', after:'2026-11-12'}, {label:'工程メモ', before:'雨天で着工を1日順延', after:'雨天で2日延長'}]},
+      {id:'l4', at:'2026-11-10 14:02', user:'鈴木', role:'営業スタッフ', target:'見積', ref:'B2610001-02', action:'登録', changes:[{label:'明細(税抜合計)', before:'', after:'¥3,720,600'}, {label:'諸経費率', before:'', after:'6'}]},
+      {id:'l5', at:'2026-11-10 14:30', user:'鈴木', role:'営業スタッフ', target:'見積', ref:'B2610001-02', action:'発行', changes:[{label:'見積日', before:'', after:'2026-11-10'}, {label:'状態', before:'作成中', after:'提出済'}]},
+      {id:'l6', at:'2026-11-12 09:15', user:'高橋', role:'営業スタッフ', target:'案件', ref:'M2611002', action:'失注', changes:[{label:'状態', before:'見積提出', after:'失注'}]},
+      {id:'l7', at:'2026-11-16 09:30', user:'加藤', role:'職長', target:'工程会議', ref:'M2036', action:'変更', changes:[{label:'工程会議日', before:'2026-10-19', after:'2026-11-16'}, {label:'工程メモ', before:'躯体解体 5階→4階へ', after:'躯体解体 4階→3階へ。12月中旬にコンがら搬出のピーク'}]}
     ],
     projects: [
-      {id:'p1', no:'A2154', dealId:'d1', estimateId:'e1', created:'2026-09-10', contract:2160000, start:'2026-10-05', end:'2026-11-10', ec:'締結済', ecSent:'2026-09-08', ecSigned:'2026-09-10', actualStart:'2026-10-06', actualEnd:'2026-11-12', crewType:'自社職長', crewName:'小林', meetingDate:'2026-10-01', scheduleNote:'雨天で2日延長'},
-      {id:'p2', no:'T2036', dealId:'d2', estimateId:'e2', created:'2026-08-08', contract:33170000, start:'2026-09-01', end:'2027-01-31', ec:'締結済', ecSent:'2026-08-05', ecSigned:'2026-08-08', actualStart:'2026-09-01', actualEnd:'', crewType:'協力業者', crewName:'有限会社サンプル重機', meetingDate:'2026-11-16', scheduleNote:'躯体解体 4階→3階へ。12月中旬にコンがら搬出のピーク'},
-      {id:'p3', no:'A2611003', dealId:'d9', estimateId:'e7', created:'2026-11-30', contract:2322000, start:'2026-12-14', end:'2027-01-08', ec:'締結済', ecSent:'2026-11-27', ecSigned:'2026-11-30', actualStart:'', actualEnd:'', crewType:'', crewName:'', meetingDate:'', scheduleNote:''},
-      {id:'p4', no:'A2611004', dealId:'d10', estimateId:'e8', created:'2026-12-03', contract:6318350, start:'2026-12-21', end:'2027-02-10', ec:'送付済', ecSent:'2026-12-03', ecSigned:'', actualStart:'', actualEnd:'', crewType:'', crewName:'', meetingDate:'', scheduleNote:''},
-      {id:'p5', no:'A2610002', dealId:'d11', estimateId:'e11', created:'2026-10-15', contract:1807920, start:'2026-11-24', end:'2026-12-04', ec:'締結済', ecSent:'2026-10-13', ecSigned:'2026-10-15', actualStart:'2026-11-24', actualEnd:'2026-12-04', crewType:'自社職長', crewName:'小林', meetingDate:'2026-11-16', scheduleNote:'12/4 完工。近隣への挨拶済み'},
-      {id:'p6', no:'T2610003', dealId:'d12', estimateId:'e12', created:'2026-10-30', contract:9597900, start:'2026-12-01', end:'2026-12-26', ec:'締結済', ecSent:'2026-10-28', ecSigned:'2026-10-30', actualStart:'2026-12-01', actualEnd:'', crewType:'自社職長', crewName:'加藤', meetingDate:'2026-11-24', scheduleNote:'鉄骨はスクラップ売却。12月中旬に搬出ピーク'},
-      {id:'p7', no:'A2610004', dealId:'d13', estimateId:'e13', created:'2026-11-09', contract:3676320, start:'2026-12-07', end:'2026-12-28', ec:'締結済', ecSent:'2026-11-06', ecSigned:'2026-11-09', actualStart:'2026-12-07', actualEnd:'', crewType:'自社職長', crewName:'小林', meetingDate:'2026-11-30', scheduleNote:''},
-      {id:'p8', no:'A2611005', dealId:'d14', estimateId:'e14', created:'2026-11-20', contract:2543400, start:'2026-12-22', end:'2027-01-15', ec:'送付済', ecSent:'2026-11-20', ecSigned:'', actualStart:'2026-12-22', actualEnd:'', crewType:'自社職長', crewName:'小林', meetingDate:'2026-11-30', scheduleNote:'アパート現場と工期が重なるため要調整'},
-      {id:'p9', no:'T2611006', dealId:'d15', estimateId:'e15', created:'2026-11-27', contract:29203000, start:'2027-01-12', end:'2027-03-19', ec:'締結済', ecSent:'2026-11-25', ecSigned:'2026-11-27', actualStart:'2027-01-12', actualEnd:'', crewType:'協力業者', crewName:'有限会社サンプル重機', meetingDate:'2026-12-07', scheduleNote:'年明け着工。近隣説明会 12/20'},
-      {id:'p10', no:'A2611007', dealId:'d16', estimateId:'e16', created:'2026-11-26', contract:591840, start:'2026-12-08', end:'2026-12-11', ec:'締結済', ecSent:'2026-11-24', ecSigned:'2026-11-26', actualStart:'', actualEnd:'', crewType:'', crewName:'', meetingDate:'', scheduleNote:'施主の都合で着工日が未定'},
-      {id:'p11', no:'A2612001', dealId:'d17', estimateId:'e17', created:'2026-12-03', contract:1244160, start:'2026-12-15', end:'2026-12-25', ec:'締結済', ecSent:'2026-12-02', ecSigned:'2026-12-03', actualStart:'2026-12-15', actualEnd:'', crewType:'', crewName:'', meetingDate:'2026-12-07', scheduleNote:'補助金の交付決定に合わせ着工日だけ先に確定。施工担当は次回会議で決定'},
-      {id:'p12', no:'A2612002', dealId:'d18', estimateId:'e18', created:'2026-12-08', contract:5778000, start:'2027-01-06', end:'2027-01-29', ec:'送付済', ecSent:'2026-12-08', ecSigned:'', actualStart:'', actualEnd:'', crewType:'自社職長', crewName:'加藤', meetingDate:'', scheduleNote:'担当は加藤で内定。工場の稼働停止日が決まり次第、着工日を確定'}
+      {id:'p1', no:'B2154', dealId:'d1', estimateId:'e1', created:'2026-09-10', contract:2160000, start:'2026-10-05', end:'2026-11-10', ec:'締結済', ecSent:'2026-09-08', ecSigned:'2026-09-10', actualStart:'2026-10-06', actualEnd:'2026-11-12', crewType:'自社職長', crewName:'小林', meetingDate:'2026-10-01', scheduleNote:'雨天で2日延長'},
+      {id:'p2', no:'M2036', dealId:'d2', estimateId:'e2', created:'2026-08-08', contract:33170000, start:'2026-09-01', end:'2027-01-31', ec:'締結済', ecSent:'2026-08-05', ecSigned:'2026-08-08', actualStart:'2026-09-01', actualEnd:'', crewType:'協力業者', crewName:'有限会社サンプル重機', meetingDate:'2026-11-16', scheduleNote:'躯体解体 4階→3階へ。12月中旬にコンがら搬出のピーク'},
+      {id:'p3', no:'B2611003', dealId:'d9', estimateId:'e7', created:'2026-11-30', contract:2322000, start:'2026-12-14', end:'2027-01-08', ec:'締結済', ecSent:'2026-11-27', ecSigned:'2026-11-30', actualStart:'', actualEnd:'', crewType:'', crewName:'', meetingDate:'', scheduleNote:''},
+      {id:'p4', no:'B2611004', dealId:'d10', estimateId:'e8', created:'2026-12-03', contract:6318350, start:'2026-12-21', end:'2027-02-10', ec:'送付済', ecSent:'2026-12-03', ecSigned:'', actualStart:'', actualEnd:'', crewType:'', crewName:'', meetingDate:'', scheduleNote:''},
+      {id:'p5', no:'B2610002', dealId:'d11', estimateId:'e11', created:'2026-10-15', contract:1807920, start:'2026-11-24', end:'2026-12-04', ec:'締結済', ecSent:'2026-10-13', ecSigned:'2026-10-15', actualStart:'2026-11-24', actualEnd:'2026-12-04', crewType:'自社職長', crewName:'小林', meetingDate:'2026-11-16', scheduleNote:'12/4 完工。近隣への挨拶済み'},
+      {id:'p6', no:'M2610003', dealId:'d12', estimateId:'e12', created:'2026-10-30', contract:9597900, start:'2026-12-01', end:'2026-12-26', ec:'締結済', ecSent:'2026-10-28', ecSigned:'2026-10-30', actualStart:'2026-12-01', actualEnd:'', crewType:'自社職長', crewName:'加藤', meetingDate:'2026-11-24', scheduleNote:'鉄骨はスクラップ売却。12月中旬に搬出ピーク'},
+      {id:'p7', no:'B2610004', dealId:'d13', estimateId:'e13', created:'2026-11-09', contract:3676320, start:'2026-12-07', end:'2026-12-28', ec:'締結済', ecSent:'2026-11-06', ecSigned:'2026-11-09', actualStart:'2026-12-07', actualEnd:'', crewType:'自社職長', crewName:'小林', meetingDate:'2026-11-30', scheduleNote:''},
+      {id:'p8', no:'B2611005', dealId:'d14', estimateId:'e14', created:'2026-11-20', contract:2543400, start:'2026-12-22', end:'2027-01-15', ec:'送付済', ecSent:'2026-11-20', ecSigned:'', actualStart:'2026-12-22', actualEnd:'', crewType:'自社職長', crewName:'小林', meetingDate:'2026-11-30', scheduleNote:'アパート現場と工期が重なるため要調整'},
+      {id:'p9', no:'M2611006', dealId:'d15', estimateId:'e15', created:'2026-11-27', contract:29203000, start:'2027-01-12', end:'2027-03-19', ec:'締結済', ecSent:'2026-11-25', ecSigned:'2026-11-27', actualStart:'2027-01-12', actualEnd:'', crewType:'協力業者', crewName:'有限会社サンプル重機', meetingDate:'2026-12-07', scheduleNote:'年明け着工。近隣説明会 12/20'},
+      {id:'p10', no:'B2611007', dealId:'d16', estimateId:'e16', created:'2026-11-26', contract:591840, start:'2026-12-08', end:'2026-12-11', ec:'締結済', ecSent:'2026-11-24', ecSigned:'2026-11-26', actualStart:'', actualEnd:'', crewType:'', crewName:'', meetingDate:'', scheduleNote:'施主の都合で着工日が未定'},
+      {id:'p11', no:'B2612001', dealId:'d17', estimateId:'e17', created:'2026-12-03', contract:1244160, start:'2026-12-15', end:'2026-12-25', ec:'締結済', ecSent:'2026-12-02', ecSigned:'2026-12-03', actualStart:'2026-12-15', actualEnd:'', crewType:'', crewName:'', meetingDate:'2026-12-07', scheduleNote:'補助金の交付決定に合わせ着工日だけ先に確定。施工担当は次回会議で決定'},
+      {id:'p12', no:'B2612002', dealId:'d18', estimateId:'e18', created:'2026-12-08', contract:5778000, start:'2027-01-06', end:'2027-01-29', ec:'送付済', ecSent:'2026-12-08', ecSigned:'', actualStart:'', actualEnd:'', crewType:'自社職長', crewName:'加藤', meetingDate:'', scheduleNote:'担当は加藤で内定。工場の稼働停止日が決まり次第、着工日を確定'}
     ],
     invoices: [
       {id:'i1', no:'INV-001', projectId:'p2', date:'2026-09-30', cumRate:15, amount:4975500},
@@ -536,6 +536,18 @@ function normalize() {
   if (!S.settings.sampleLeave) { S.settings.sampleLeave = true; // 有給休暇・所属長のサンプル(既存データにも一度だけ)
     if (!S.leaves.length) S.leaves = base.leaves.filter(l => S.users.some(u => u.id === l.userId));
     for (const id of ['u6', 'u7']) { const u = S.users.find(x => x.id === id); if (u && u.managerId === undefined && S.users.some(x => x.id === 'u1')) u.managerId = 'u1'; } }
+  if (!S.settings.branchBM) { S.settings.branchBM = true; // 2026-12:本社(A)→大阪本社(B)、東京支店(T)→茨城支店(M)。初期のままの支店設定のときだけ置き換える
+    const A = S.branches.find(x => x.code === 'A' && x.name === '本社'), T = S.branches.find(x => x.code === 'T' && x.name === '東京支店');
+    if (A && T && !S.branches.some(x => x.code === 'B' || x.code === 'M')) {
+      const map = {A: 'B', T: 'M'}, fix = no => (no && map[no[0]] && /^[AT]\d/.test(no)) ? map[no[0]] + no.slice(1) : no;
+      Object.assign(A, base.branches[0]); Object.assign(T, base.branches[1]);
+      S.deals.forEach(d => { d.no = fix(d.no); if (map[d.branch]) d.branch = map[d.branch]; });
+      S.estimates.forEach(e => { e.no = fix(e.no); if (map[e.branch]) e.branch = map[e.branch]; });
+      S.projects.forEach(p => { p.no = fix(p.no); });
+      S.users.forEach(u => { if (map[u.branch]) u.branch = map[u.branch]; });
+      if (S.drafts) for (const k of Object.keys(S.drafts)) { const d = S.drafts[k]; if (d && map[d.branch]) d.branch = map[d.branch]; }
+    }
+  }
   if (!S.settings.sample202612c) { S.settings.sample202612c = true; // 機能を試すための追加サンプル(工事8件・請求・発注・有給休暇など)。既存データにも一度だけ、重ならないものだけ追加
     const has = (k, x) => S[k].some(y => y.id === x.id || (x.no && y.no === x.no && k !== 'payments'));
     const addS = (k, ids) => base[k].filter(x => ids.includes(x.id) && !has(k, x)).forEach(x => S[k].push(x));
@@ -556,7 +568,7 @@ function normalize() {
   if (!S.settings.sample202612) {
     S.settings.sample202612 = true;
     const add = (k, ids) => base[k].filter(x => ids.includes(x.id) && !S[k].some(y => y.id === x.id || (x.no && y.no === x.no))).forEach(x => S[k].push(x));
-    if (!S.deals.some(d => d.no === 'A2611003' || d.no === 'A2611004')) {
+    if (!S.deals.some(d => d.no === 'B2611003' || d.no === 'B2611004')) {
       add('deals', ['d9', 'd10']); add('estimates', ['e7', 'e8']); add('projects', ['p3', 'p4']);
       S.seq['2611'] = Math.max(S.seq['2611'] || 0, 4);
     }
@@ -626,7 +638,7 @@ async function setPw(u, pw) { u.salt = uid() + uid(); u.hash = await hashPw(pw, 
 async function migratePw() { let ch = false; for (const u of S.users) if (u.pw) { await setPw(u, u.pw); ch = true; } if (ch) save(); }
 
 /* ============ 工事No・見積番号の採番 ============ */
-const NUMBERING_RULES = {monthly: '支店記号 + yymm + 全社共通3桁連番(毎月リセット) 例:A2611001', fiscal: '支店記号 + 期 + ハイフン + 全社共通4桁連番(期首月にリセット) 例:A19-0001'};
+const NUMBERING_RULES = {monthly: '支店記号 + yymm + 全社共通3桁連番(毎月リセット) 例:B2611001', fiscal: '支店記号 + 期 + ハイフン + 全社共通4桁連番(期首月にリセット) 例:B19-0001'};
 function periodInfo(dateStr) {
   const n = S.settings.numbering, [y, m] = dateStr.split('-').map(Number);
   if (n.rule === 'fiscal') { const fy = m >= n.fiscalStartMonth ? y : y - 1; const period = Number(n.basePeriod) + (fy - Number(n.baseYear)); return {key: 'FY' + period, head: String(period) + '-', digits: 4, label: `第${period}期`}; }
@@ -1241,7 +1253,7 @@ function vDeals() {
 let estFilter = 'open';
 function vEstimates() {
   const list = S.estimates.filter(e => !e.trashed && (estFilter === 'all' || (estFilter === 'open' ? dealOpen(dealOf(e.dealId)) : !dealOpen(dealOf(e.dealId))))).sort((a, b) => b.createdAt.localeCompare(a.createdAt) || (b.ver - a.ver));
-  return `${numberingWarn()}<h2>見積</h2><p class="lead">未受注の見積は「工事No-枝番」(例:A2611001-01、-02)で版を管理します。受注確定で採用した版は工事Noのみになり、採用しなかった版はごみ箱へ移ります。見積日は見積書を発行(PDF化)した日で確定します。</p>
+  return `${numberingWarn()}<h2>見積</h2><p class="lead">未受注の見積は「工事No-枝番」(例:B2611001-01、-02)で版を管理します。受注確定で採用した版は工事Noのみになり、採用しなかった版はごみ箱へ移ります。見積日は見積書を発行(PDF化)した日で確定します。</p>
   <div class="toolbar"><button class="primary" onclick="act.estNew()">+ 新規見積</button>${XLSX_BTNS}<select onchange="estFilter=this.value;render()">${[['open', '商談中の案件'], ['closed', '受注・失注済'], ['all', 'すべて']].map(([v, l]) => `<option value="${v}" ${estFilter === v ? 'selected' : ''}>${l}</option>`).join('')}</select><span class="muted">${list.length}件(作成日の新しい順・新旧番号混在でも日付で整列)</span></div>
   <div class="tablewrap"><table><thead><tr><th>見積No</th><th>作成日</th><th>見積日(発行日)</th><th>案件</th><th>発行支店</th><th class="num">税抜</th><th class="num">税込</th><th>状態</th><th>作成者</th><th>操作</th></tr></thead><tbody>
   ${list.map(e => { const d = dealOf(e.dealId), c = estCalc(e), open = dealOpen(d);
@@ -1642,7 +1654,7 @@ function vSettings() {
     <tr><th>使用済み連番</th><td>${used}件 / 上限 ${seqMax(pi)}件(${seqWarnAt(pi)}件超で注意表示)</td></tr>
     <tr><th>次の工事No(例)</th><td>${esc(sampleNo)}</td></tr>
   </tbody></table></div>
-  <p class="muted">※支店が違っても連番は全社共通です(A2611001 の次は T2611002)。失注した番号は欠番のままとし、再利用しません。<br>※本番運用ではデータベース側で採番して、同時に複数人が見積を作っても重複しないようにします(デモではブラウザ内の保存領域を採番直前に読み直して重複を防いでいます)。</p>
+  <p class="muted">※支店が違っても連番は全社共通です(B2611001 の次は M2611002)。失注した番号は欠番のままとし、再利用しません。<br>※本番運用ではデータベース側で採番して、同時に複数人が見積を作っても重複しないようにします(デモではブラウザ内の保存領域を採番直前に読み直して重複を防いでいます)。</p>
   </div></div>${vCalendar()}`;
 }
 
@@ -1952,7 +1964,7 @@ const act = {
     ME = u; try { sessionStorage.setItem(SKEY, u.id); } catch (x) {} $('#login').classList.remove('open'); loginTab = 'login'; render(); toast('アカウントを登録しました');
   },
   logout() { if (ME && SNAP) { addLog('ログイン', ME.loginId, 'ログアウト', []); save(); } ME = null; try { sessionStorage.removeItem(SKEY); } catch (e) {} render(); },
-  userNew() { formModal('アカウントの登録', userFields(true), {role: '営業スタッフ', branch: 'A'}, async o => {
+  userNew() { formModal('アカウントの登録', userFields(true), {role: '営業スタッフ', branch: S.branches[0].code}, async o => {
     const e = checkLoginId(o.loginId) || (String(o.pw).length < 8 ? 'パスワードは8文字以上にしてください' : ''); if (e) return err(e);
     const u = {id: uid(), loginId: o.loginId, name: o.name, role: o.role, branch: o.branch, managerId: o.managerId || '', active: true, created: today()}; await setPw(u, String(o.pw)); S.users.push(u); toast('アカウントを登録しました'); }); },
   userEdit(id) { const u = S.users.find(x => x.id === id); formModal('アカウントの編集', userFields(false), {...u, active: u.active ? '1' : '0'}, o => {
